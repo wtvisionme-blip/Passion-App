@@ -1,1063 +1,673 @@
 import { useState, useEffect } from "react";
 
-const NAVY = "#0B1628";
-const GOLD = "#C9A044";
-const GOLD_LIGHT = "#E8C96A";
-const DARK2 = "#111E35";
-const DARK3 = "#162240";
-const MUTED = "#7A8BA8";
-const WHITE = "#F4F0E8";
+const BURG = "#1C0F14";
+const ROSE = "#C47F8A";
+const ROSE_L = "#E8B4BF";
+const DARK2 = "#2A1820";
+const DARK3 = "#371F2A";
+const MUTED = "#8A6070";
+const CREAM = "#FDF5F7";
+const GOLD = "#D4A843";
 
-const WT_RELEVANT_CATEGORIES = ["Legal", "Professional", "Finance", "Research", "Sales", "Life Sciences", "Healthcare", "Marketing", "HR"];
+const LJ_CATEGORIES = ["Client Work", "Content Creation", "Business Development", "Program Delivery", "Personal Branding"];
 
 const ALL_USE_CASES = [
-  // ---- COWORK / DISPATCH ----
-  { id: 1, title: "Remote Control Your Computer with Dispatch", desc: "Send instructions from your phone. Claude runs the task on your desktop — reading files, pulling data, searching the web — and the result is waiting when you sit down.", category: "Cowork", features: ["Connectors", "Cowork"], model: "Sonnet 4.6", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/remote-control-your-computer-with-dispatch", wtv: false },
-  { id: 2, title: "Kick Off Long-Running Tasks from Your Phone", desc: "Check progress on a running task, give Claude Cowork the next instruction, and keep work moving from your mobile app without returning to your desk.", category: "Cowork", features: ["Cowork"], model: "Sonnet 4.6", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/kick-off-long-running-computer-tasks-from-the-claude-mobile-app", wtv: false },
-  { id: 3, title: "Handle a Request While Away from Your Keyboard", desc: "Use Dispatch to respond to requests from your phone using everything on your computer. Claude finds the file, drafts the reply, and waits for your approval before sending.", category: "Cowork", features: ["Connectors", "Cowork"], model: "Sonnet 4.6", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/handle-a-request-while-away-from-your-keyboard", wtv: false },
-  { id: 4, title: "Operate Any Computer App from Your Phone with Dispatch", desc: "Dispatch with computer use lets Claude control your computer's mouse and keyboard from the Claude mobile app to work in apps that have no other interface Claude could reach.", category: "Cowork", features: ["Connectors", "Cowork"], model: "Sonnet 4.6", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/operate-any-computer-app-from-your-phone-with-dispatch", wtv: false },
-  { id: 5, title: "Audit a Folder of Visual Assets Against Your Guidelines", desc: "Claude Opus can read a large folder of image exports at full resolution to spot off-brand colors, outdated logos, and missing legal copy — returning a categorized list of violations with confidence ratings.", category: "Cowork", features: ["Cowork"], model: "Opus 4.7", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/audit-a-folder-of-visual-assets-against-your-guidelines", wtv: false },
-  { id: 6, title: "Organize Files Across Your Desktop", desc: "Grant Cowork access to your cluttered desktop and walk away. It reads your files, figures out what they are, and sorts them into folders while you do something else.", category: "Personal", features: ["Cowork"], model: "Opus 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/organize-files-by-whats-in-them", wtv: false },
-  // ---- PROFESSIONAL / OPERATIONS ----
-  { id: 7, title: "Build a Daily Briefing Across Your Tools", desc: "Generate a daily briefing that pulls from Slack, Notion, and your team dashboard to surface priorities and connections you'd miss scanning each platform separately.", category: "Professional", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/build-a-daily-briefing-across-your-tools", wtv: true },
-  { id: 8, title: "Process Batches of Vendors with Cowork", desc: "Onboard several vendors in one session — Claude reads a folder of vendor files, adds each to your tracker, generates their contracts, and fills multiple intake forms in your browser.", category: "Professional", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/process-batches-of-vendors-with-cowork", wtv: true },
-  { id: 9, title: "Size a Market Using Your Research", desc: "Ask Claude a market question and get back an analysis with professional deliverables — PowerPoint, Excel workbook with methodology, and a Markdown source document with citations.", category: "Professional", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/size-a-market-using-your-research", wtv: true },
-  { id: 10, title: "Build Analysis from Browser Charts and Folder Data", desc: "Pull your quarterly revenue from scattered board decks, then grab GDP and macro data. Cowork creates a comparison chart showing how your growth stacks up against the environment.", category: "Professional", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/build-analysis-from-browser-charts-and-folder-data", wtv: true },
-  { id: 11, title: "Package Your Brand Guidelines in a Skill", desc: "Package your brand guidelines into a skill to create presentations, spreadsheets, or documents that automatically match your preferred style — every time.", category: "Professional", features: ["Skills"], model: "Sonnet 4.5", product: "Claude.ai", url: "https://claude.com/resources/use-cases/package-your-brand-guidelines-in-a-skill", wtv: true },
-  { id: 12, title: "Explore What Claude Can Do for You", desc: "New to Claude? Tell Claude your role and get a personalized guide to the capabilities that will matter most for your specific work.", category: "Professional", features: ["Connectors"], model: "Opus 4.5", product: "Claude.ai", url: "https://claude.com/resources/use-cases/explore-what-claude-can-do-for-you", wtv: true },
-  // ---- LEGAL / COMPLIANCE ----
-  { id: 13, title: "Prep Scattered Documents for a Compliance Audit", desc: "Turn a folder of scattered policy documents, contracts, and records into an organized, clearly named collection ready for regulatory review.", category: "Legal", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/prep-scattered-documents-for-a-compliance-audit", wtv: true },
-  // ---- FINANCE ----
-  { id: 14, title: "Draft a Credit Memo from Spreads and Statements", desc: "Cowork pulls the borrower's filings and spreads through connectors, reads the underwriting workbook from your deal folder, and brings the writeup into Claude for Word for the credit memo.", category: "Finance", features: ["Connectors"], model: "Sonnet 4.6", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/draft-a-credit-memo-from-spreads-and-statements-with-claude-for-excel", wtv: false },
-  { id: 15, title: "Validate Reserves and Draft Filing Narrative", desc: "Cowork reads your reserve workbook and pulls prior filings through the NAIC connector. You take the formula flags into Claude for Excel, then bring the narrative into Claude for Word.", category: "Finance", features: ["Connectors"], model: "Sonnet 4.6", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/validate-reserves-and-draft-filing-narrative-with-claude-for-excel", wtv: false },
-  { id: 16, title: "Update Your Financial Model After Earnings", desc: "Cowork pulls the release and transcript and checks them against your financial model. You take the flags into Claude for Excel to edit cells, then build the deck in Claude for PowerPoint.", category: "Finance", features: ["Connectors", "Skills"], model: "Opus 4.6", product: "Claude in Excel", url: "https://claude.com/resources/use-cases/update-your-financial-model-after-earnings", wtv: false },
-  { id: 17, title: "Reconcile Transactions Across Your Accounts", desc: "Hand Cowork your bank exports and ledger files. It matches transactions across sources, flags discrepancies, and outputs an annotated reconciliation report.", category: "Finance", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/reconcile-transactions-across-your-accounts", wtv: true },
-  { id: 18, title: "Understand and Extend an Inherited Spreadsheet", desc: "Understand existing formulas and structure, then add new data while preserving the original logic — perfect for taking over someone else's complex model.", category: "Finance", features: ["Extended Thinking"], model: "Opus 4.5", product: "Claude.ai", url: "https://claude.com/resources/use-cases/understand-and-extend-an-inherited-spreadsheet", wtv: false },
-  // ---- RESEARCH ----
-  { id: 19, title: "Surface Themes from All Your Feedback Channels", desc: "Synthesize feedback from call transcripts, Slack, CRM notes, and issue trackers to identify cross-platform patterns and generate prioritized product ideas.", category: "Research", features: ["Cowork"], model: "Sonnet 4.5", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/surface-themes-from-all-your-feedback-channels", wtv: true },
-  { id: 20, title: "Map Your Understanding and Build Lessons from Gaps", desc: "Claude Opus traces your confusion to its source. It maps what you already understand, finds the specific misconception underneath, and builds personalized learning experiences around it.", category: "Personal", features: ["Extended Thinking"], model: "Opus 4.6", product: "Claude.ai", url: "https://claude.com/resources/use-cases/map-your-understanding-and-build-lessons-from-the-gaps", wtv: false },
-  { id: 21, title: "Turn Research into Presentations", desc: "Claude helps translate findings into slide outlines and speaker notes that show what's compelling, how to structure the story, and which visuals would help — giving you the framework to build.", category: "Education", features: ["Connectors"], model: "Sonnet 4.5", product: "Claude.ai", url: "https://claude.com/resources/use-cases/turn-research-into-presentations", wtv: true },
-  // ---- EDUCATION ----
-  { id: 22, title: "Adapt a Textbook Page to Every Reading Level", desc: "Opus reads a single source page in detail and returns a finished file for each audience that needs it — one spread becomes a deck and reading handouts at three levels.", category: "Education", features: ["Cowork"], model: "Opus 4.7", product: "Claude Cowork", url: "https://claude.com/resources/use-cases/adapt-a-standard-textbook-page-to-every-reading-level", wtv: false },
-  { id: 23, title: "Build Interactive Diagram Tools", desc: "From body systems to molecular structures, turn a detailed prompt into a working reference app with the depth and design you specify.", category: "Personal", features: ["Extended Thinking"], model: "Opus 4.5", product: "Claude.ai", url: "https://claude.com/resources/use-cases/build-interactive-diagram-tools", wtv: false },
-  { id: 24, title: "Visualize the Mechanism Behind an Explanation", desc: "Claude builds an interactive visual inline as you talk through the problem — shaped to your specific question, with controls you manipulate and buttons that drill deeper.", category: "Education", features: ["Custom visuals"], model: "Sonnet 4.6", product: "Claude.ai", url: "https://claude.com/resources/use-cases/visualize-the-mechanism-behind-an-explanation-mid-chat", wtv: false },
-  { id: 25, title: "Work Through Grant Options in Chat", desc: "Claude plots every funder in one view — odds, award, deadline, effort — and you filter, test scenarios, ask for a prioritization, and narrow down together.", category: "Education", features: ["Custom visuals"], model: "Sonnet 4.6", product: "Claude.ai", url: "https://claude.com/resources/use-cases/work-through-grant-options-in-chat-with-claude", wtv: false },
-  { id: 26, title: "Workflow Improvement Planner", desc: "Turn process pain points into structured improvement plans. Claude helps define workflow challenges and design AI-powered solutions that save time and increase capacity.", category: "Nonprofits", features: ["Extended Thinking"], model: "Sonnet 4.5", product: "Claude.ai", url: "https://claude.com/resources/use-cases/workflow-improvement-planner", wtv: true },
-  { id: 27, title: "See Your Theory of Change in Chat", desc: "Describe your program and Claude draws the causal chain inline — inputs through impact — with every arrow clickable to show the assumption behind it.", category: "Nonprofits", features: ["Custom visuals"], model: "Sonnet 4.6", product: "Claude.ai", url: "https://claude.com/resources/use-cases/see-your-theory-of-change-in-chat-with-claude", wtv: false },
+  // ---- CLIENT WORK ----
+  { id: 1, title: "Discovery Call Prep", desc: "Analyze a client's intake form and social presence to generate tailored discovery call questions, their likely core wound, and three powerful conversation openers.", category: "Client Work", tags: ["High Impact", "Sales"], lj: true, url: "https://claude.ai/new" },
+  { id: 2, title: "Session Notes & Summary", desc: "Turn rough voice or text notes from a coaching session into a structured summary with breakthroughs, patterns identified, action items, and a client-ready recap email.", category: "Client Work", tags: ["Efficiency"], lj: true, url: "https://claude.ai/new" },
+  { id: 3, title: "Relationship Pattern Analysis", desc: "Given a client's relationship history narrative, generate a clear pattern map — the type of man chosen, the unmet need driving it, the cycle, and the root belief to reprogram.", category: "Client Work", tags: ["High Impact", "Deep Work"], lj: true, url: "https://claude.ai/new" },
+  { id: 4, title: "Personalized Homework Builder", desc: "Create a client-specific homework assignment between sessions — journaling prompts, mindset exercises, or boundary scripts — based on what surfaced in the last session.", category: "Client Work", tags: ["Efficiency", "Deep Work"], lj: true, url: "https://claude.ai/new" },
+  { id: 5, title: "Progress Tracker Summary", desc: "Synthesize notes across multiple sessions to produce a milestone summary showing how far a client has come — perfect for mid-program check-ins or renewal conversations.", category: "Client Work", tags: ["Retention"], lj: false, url: "https://claude.ai/new" },
+  { id: 6, title: "Red Flag Identification Guide", desc: "Build a personalized red flag reference for a client based on her specific patterns — the flags she rationalizes, the ones she misses, and the scripts to exit gracefully.", category: "Client Work", tags: ["Deep Work", "High Impact"], lj: true, url: "https://claude.ai/new" },
+  { id: 7, title: "Attachment Style Report", desc: "Take a client's self-described relationship behaviors and generate an accessible attachment style breakdown with practical implications for how they date and what to watch for.", category: "Client Work", tags: ["Assessment"], lj: true, url: "https://claude.ai/new" },
+  { id: 8, title: "Boundaries Script Generator", desc: "Co-create word-for-word scripts for a client to enforce a specific boundary she's struggling with — with the exact language, tone, and follow-up response options.", category: "Client Work", tags: ["High Impact"], lj: true, url: "https://claude.ai/new" },
+  // ---- CONTENT CREATION ----
+  { id: 9, title: "Instagram / LinkedIn Post", desc: "Turn a coaching insight, session breakthrough, or personal story into a scroll-stopping social post in LaTrece's voice — with a hook, body, and call to action.", category: "Content Creation", tags: ["Visibility"], lj: false, url: "https://claude.ai/new" },
+  { id: 10, title: "Email Newsletter Draft", desc: "Write a weekly email to the list that opens with a relatable story, delivers a valuable insight on choosing the right partner, and ends with a soft call to book a discovery call.", category: "Content Creation", tags: ["Visibility", "Leads"], lj: true, url: "https://claude.ai/new" },
+  { id: 11, title: "Podcast Episode Script", desc: "Generate a full episode outline and talking points on a relationship topic — hook, the core teaching, 2-3 real-world examples, and a listener challenge to close.", category: "Content Creation", tags: ["Visibility", "Authority"], lj: false, url: "https://claude.ai/new" },
+  { id: 12, title: "Reel / Short-Form Video Script", desc: "Write a 30-60 second video script on a relationship pattern topic — with a punchy opening line, the insight, and a memorable closing that drives follows or saves.", category: "Content Creation", tags: ["Visibility"], lj: false, url: "https://claude.ai/new" },
+  { id: 13, title: "Blog Post Draft", desc: "Write a 700-900 word blog post on a core relationship coaching topic — optimized for professional women searching for answers about why they keep choosing the wrong partner.", category: "Content Creation", tags: ["SEO", "Authority"], lj: false, url: "https://claude.ai/new" },
+  { id: 14, title: "Client Success Story", desc: "Turn a client transformation into a compelling case study — without real names. Format it as a story with before/after, the turning point moment, and a quote-ready result.", category: "Content Creation", tags: ["Trust", "Sales"], lj: true, url: "https://claude.ai/new" },
+  // ---- BUSINESS DEVELOPMENT ----
+  { id: 15, title: "Discovery Call Objection Responses", desc: "Generate calm, confident, empathetic responses to the most common objections — 'I need to think about it,' 'Is this the right time?', 'Can I do this on my own?'", category: "Business Development", tags: ["Sales", "High Impact"], lj: true, url: "https://claude.ai/new" },
+  { id: 16, title: "Sales Page Copy", desc: "Write conversion-focused sales page copy for a coaching program — speaking directly to professional women stuck in a pattern, with their exact language, fears, and desires.", category: "Business Development", tags: ["Sales"], lj: true, url: "https://claude.ai/new" },
+  { id: 17, title: "Referral Partner Outreach", desc: "Draft a warm outreach message to a therapist, matchmaker, or women's group leader — explaining your work, the ideal referral, and how the partnership benefits her clients.", category: "Business Development", tags: ["Leads", "Partnerships"], lj: true, url: "https://claude.ai/new" },
+  { id: 18, title: "Program Proposal Template", desc: "Build a custom proposal for a prospective client after a discovery call — summarizing her specific pattern, the recommended program, the investment, and the transformation she can expect.", category: "Business Development", tags: ["Sales"], lj: true, url: "https://claude.ai/new" },
+  { id: 19, title: "Speaking / Podcast Pitch", desc: "Write a compelling pitch for podcast guesting or speaking at a women's event — with your unique angle, what the audience will take away, and social proof framing.", category: "Business Development", tags: ["Authority", "Visibility"], lj: false, url: "https://claude.ai/new" },
+  // ---- PROGRAM DELIVERY ----
+  { id: 20, title: "Session Curriculum Builder", desc: "Design a full session-by-session curriculum for a coaching program — with the theme, objective, key exercise, and homework for each week.", category: "Program Delivery", tags: ["Efficiency"], lj: false, url: "https://claude.ai/new" },
+  { id: 21, title: "Client Self-Assessment Tool", desc: "Build a 10-15 question self-assessment for a new client to complete before session 1 — capturing her relationship history, patterns, and what she actually wants.", category: "Program Delivery", tags: ["Assessment"], lj: true, url: "https://claude.ai/new" },
+  { id: 22, title: "Group Coaching Session Prep", desc: "Prepare a structured group session agenda — with an opening prompt, the core teaching, breakout exercise, and group share framework — ready to run in 60-90 minutes.", category: "Program Delivery", tags: ["Efficiency"], lj: false, url: "https://claude.ai/new" },
+  { id: 23, title: "Pre-Commitment Checklist", desc: "Generate a comprehensive 'Is He the Right One?' checklist tailored to a specific client's history — covering values, behavior patterns, communication, and long-term alignment.", category: "Program Delivery", tags: ["High Impact", "Deep Work"], lj: true, url: "https://claude.ai/new" },
+  // ---- PERSONAL BRANDING ----
+  { id: 24, title: "Bio & Speaker Sheet", desc: "Write a compelling bio in LaTrece's voice for different contexts — Instagram, speaking engagements, podcast guest appearances, and media features — in multiple lengths.", category: "Personal Branding", tags: ["Authority"], lj: false, url: "https://claude.ai/new" },
+  { id: 25, title: "Brand Voice & Messaging Guide", desc: "Build a personal brand messaging guide — your signature phrases, the words you own, your tone, the transformation you promise, and how to stay consistent across all platforms.", category: "Personal Branding", tags: ["Consistency"], lj: false, url: "https://claude.ai/new" },
+  { id: 26, title: "Media Kit Copy", desc: "Draft a press-ready media kit — your story, expertise, the audiences you serve, speaking topics, notable results, and the talking points that make you quotable.", category: "Personal Branding", tags: ["Authority", "Visibility"], lj: false, url: "https://claude.ai/new" },
 ];
 
-const CATEGORIES = ["All", ...Array.from(new Set(ALL_USE_CASES.map(u => u.category))).sort()];
-const FEATURES = ["All", ...Array.from(new Set(ALL_USE_CASES.flatMap(u => u.features))).sort()];
+const ALL_CATEGORIES = ["All", ...Array.from(new Set(ALL_USE_CASES.map(u => u.category))).sort()];
 
-const PRACTICE_TYPES = ["Healthcare", "Dental", "Wellness / Med Spa", "Chiropractic", "Mental Health", "Physical Therapy", "Other"];
-const TIERS = ["Tier 1 — AI Risk Audit", "Tier 2 — Governance Program", "Tier 3 — Monthly Retainer", "Prospect / Not Yet Qualified"];
-const STATUSES = ["Prospect", "Outreach Sent", "Discovery Call Scheduled", "Proposal Sent", "Active Client", "On Hold"];
+const CLIENT_TYPES = ["Professional / Corporate", "Entrepreneur", "Healthcare", "Legal / Finance", "Education", "Creative", "Other"];
+const TIERS = ["The Pattern Audit — $497", "Break the Pattern — $3,997", "Committed to the Right One — $8,997", "Prospect / Not Enrolled"];
+const STATUSES = ["Lead", "Discovery Call Scheduled", "Discovery Call Done", "Proposal Sent", "Active Client", "Alumni"];
 
 const STATUS_COLORS = {
-  "Prospect": "#4a6080",
-  "Outreach Sent": "#8877cc",
-  "Discovery Call Scheduled": "#cc9933",
+  "Lead": "#5A4070",
+  "Discovery Call Scheduled": "#C47F8A",
+  "Discovery Call Done": "#cc9933",
   "Proposal Sent": "#cc7733",
   "Active Client": "#44aa66",
-  "On Hold": "#555",
+  "Alumni": "#4a6080",
 };
 
-const ACTIVITY_TYPE_COLORS = {
-  "Call": "#4488cc",
-  "Email": "#8877cc",
-  "Meeting": "#44aa66",
-  "Note": "#888",
-  "Follow-up": "#cc7733",
-};
+const ACTIVITY_TYPES = ["Call", "Email", "Session", "Note", "Follow-up"];
+const ACTIVITY_COLORS = { Call: "#C47F8A", Email: "#8877cc", Session: "#44aa66", Note: "#8A6070", "Follow-up": "#cc7733" };
 
-const ACTIVITY_TYPES = ["Call", "Email", "Meeting", "Note", "Follow-up"];
-
-function CategoryBadge({ label }) {
-  const colors = {
-    Legal: { bg: "#1a2e1a", text: "#5dd85d" },
-    Professional: { bg: "#1a2535", text: GOLD },
-    Finance: { bg: "#2a1f0a", text: "#e8a83a" },
-    Research: { bg: "#1a1a2e", text: "#8888ff" },
-    Sales: { bg: "#2e1a1a", text: "#ff7777" },
-    Healthcare: { bg: "#1a2e2e", text: "#5dd8d8" },
-    "Life Sciences": { bg: "#1a2e2e", text: "#5dd8d8" },
-    Cowork: { bg: "#1e1a2e", text: "#b388ff" },
-    Education: { bg: "#1a2528", text: "#66ccbb" },
-    Marketing: { bg: "#2e1a24", text: "#ff88bb" },
-    Personal: { bg: "#222", text: "#aaa" },
-    Nonprofits: { bg: "#1a2820", text: "#66cc99" },
-    HR: { bg: "#281a1a", text: "#cc8866" },
+function Badge({ label }) {
+  const palette = {
+    "Client Work": { bg: "#2a1020", text: ROSE_L },
+    "Content Creation": { bg: "#1a1a2e", text: "#8888ff" },
+    "Business Development": { bg: "#1e1a08", text: GOLD },
+    "Program Delivery": { bg: "#0d2010", text: "#5dd85d" },
+    "Personal Branding": { bg: "#1a1518", text: "#cc99cc" },
   };
-  const c = colors[label] || { bg: "#1c2236", text: MUTED };
+  const c = palette[label] || { bg: DARK3, text: MUTED };
   return (
-    <span style={{ background: c.bg, color: c.text, fontSize: 10, fontWeight: 700, letterSpacing: 1, padding: "2px 8px", borderRadius: 4, textTransform: "uppercase" }}>
+    <span style={{ background: c.bg, color: c.text, fontSize: 11, padding: "2px 8px", borderRadius: 10, fontWeight: 600, letterSpacing: 0.3 }}>
       {label}
     </span>
   );
 }
 
-function UseCaseCard({ uc, wtvMode }) {
-  const highlight = wtvMode && uc.wtv;
+function Tag({ label }) {
+  const palette = { "High Impact": { bg: "#3d0d1a", text: "#ff7799" }, Sales: { bg: "#3d2a08", text: "#ffcc44" }, Leads: { bg: "#0d2a1a", text: "#44cc77" }, Authority: { bg: "#0d1a30", text: "#6699ff" }, Visibility: { bg: "#200d30", text: "#cc77ff" } };
+  const c = palette[label] || { bg: DARK3, text: MUTED };
+  return <span style={{ background: c.bg, color: c.text, fontSize: 10, padding: "1px 7px", borderRadius: 8, fontWeight: 600 }}>{label}</span>;
+}
+
+function UseCase({ uc, lj }) {
   return (
-    <a href={uc.url} target="_blank" rel="noopener noreferrer" style={{ textDecoration: "none" }}>
-      <div style={{
-        background: highlight ? `linear-gradient(135deg, #162240 0%, #1e2d4a 100%)` : DARK2,
-        border: `1px solid ${highlight ? GOLD : "#1e2d44"}`,
-        borderRadius: 10,
-        padding: "18px 20px",
-        cursor: "pointer",
-        transition: "all 0.2s",
-        position: "relative",
-        height: "100%",
-        boxSizing: "border-box",
-        display: "flex",
-        flexDirection: "column",
-        gap: 10,
-      }}
-        onMouseEnter={e => { e.currentTarget.style.borderColor = GOLD; e.currentTarget.style.transform = "translateY(-2px)"; }}
-        onMouseLeave={e => { e.currentTarget.style.borderColor = highlight ? GOLD : "#1e2d44"; e.currentTarget.style.transform = "translateY(0)"; }}
-      >
-        {highlight && (
-          <div style={{ position: "absolute", top: 12, right: 12, background: GOLD, color: NAVY, fontSize: 9, fontWeight: 800, padding: "2px 7px", borderRadius: 3, letterSpacing: 1 }}>
-            WT VISION
-          </div>
-        )}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <CategoryBadge label={uc.category} />
-        </div>
-        <div style={{ color: WHITE, fontWeight: 700, fontSize: 14, lineHeight: 1.4, fontFamily: "'Georgia', serif" }}>
-          {uc.title}
-        </div>
-        <div style={{ color: MUTED, fontSize: 12, lineHeight: 1.6, flex: 1 }}>
-          {uc.desc}
-        </div>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 4 }}>
-          <span style={{ color: GOLD, fontSize: 10, fontWeight: 600 }}>{uc.model}</span>
-          <span style={{ color: "#4a6080", fontSize: 10 }}>{uc.product} →</span>
-        </div>
+    <div style={{ background: DARK2, border: `1px solid ${lj && uc.lj ? ROSE : DARK3}`, borderRadius: 12, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10, position: "relative", transition: "border-color 0.2s" }}>
+      {lj && uc.lj && (
+        <div style={{ position: "absolute", top: 12, right: 12, background: ROSE, color: CREAM, fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 10, letterSpacing: 0.5 }}>LJ FOCUS</div>
+      )}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+        <Badge label={uc.category} />
+        {uc.tags.slice(0, 2).map(t => <Tag key={t} label={t} />)}
       </div>
-    </a>
+      <div style={{ fontWeight: 700, fontSize: 15, color: CREAM, lineHeight: 1.3 }}>{uc.title}</div>
+      <div style={{ fontSize: 13, color: MUTED, lineHeight: 1.6 }}>{uc.desc}</div>
+      <a href={uc.url} target="_blank" rel="noreferrer" style={{ marginTop: 2, display: "inline-block", background: `${ROSE}22`, border: `1px solid ${ROSE}55`, color: ROSE_L, fontSize: 12, padding: "5px 14px", borderRadius: 8, textDecoration: "none", fontWeight: 600, transition: "background 0.15s" }}>
+        Open in Claude →
+      </a>
+    </div>
   );
 }
 
-function UseCasesTab() {
+function ToolkitTab() {
   const [search, setSearch] = useState("");
-  const [category, setCategory] = useState("All");
-  const [feature, setFeature] = useState("All");
-  const [wtvMode, setWtvMode] = useState(false);
+  const [cat, setCat] = useState("All");
+  const [lj, setLj] = useState(false);
 
   const filtered = ALL_USE_CASES.filter(u => {
-    const matchSearch = u.title.toLowerCase().includes(search.toLowerCase()) || u.desc.toLowerCase().includes(search.toLowerCase());
-    const matchCat = category === "All" || u.category === category;
-    const matchFeat = feature === "All" || u.features.includes(feature);
-    const matchWtv = !wtvMode || u.wtv;
-    return matchSearch && matchCat && matchFeat && matchWtv;
+    const q = search.toLowerCase();
+    const matchQ = !q || u.title.toLowerCase().includes(q) || u.desc.toLowerCase().includes(q) || u.tags.some(t => t.toLowerCase().includes(q));
+    const matchC = cat === "All" || u.category === cat;
+    const matchL = !lj || u.lj;
+    return matchQ && matchC && matchL;
   });
 
   return (
-    <div style={{ padding: "24px 0" }}>
-      <div style={{ display: "flex", gap: 12, flexWrap: "wrap", marginBottom: 24, alignItems: "center" }}>
+    <div>
+      <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 16, alignItems: "center" }}>
         <input
           value={search}
           onChange={e => setSearch(e.target.value)}
-          placeholder="Search use cases..."
-          style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 8, padding: "9px 14px", fontSize: 13, width: 220, outline: "none" }}
+          placeholder="Search tools…"
+          style={{ flex: 1, minWidth: 200, background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "8px 14px", color: CREAM, fontSize: 14, outline: "none" }}
         />
-        <select value={category} onChange={e => setCategory(e.target.value)}
-          style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 8, padding: "9px 12px", fontSize: 12 }}>
-          {CATEGORIES.map(c => <option key={c}>{c}</option>)}
+        <select value={cat} onChange={e => setCat(e.target.value)} style={{ background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "8px 12px", color: CREAM, fontSize: 13 }}>
+          {ALL_CATEGORIES.map(c => <option key={c}>{c}</option>)}
         </select>
-        <select value={feature} onChange={e => setFeature(e.target.value)}
-          style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 8, padding: "9px 12px", fontSize: 12 }}>
-          {FEATURES.map(f => <option key={f}>{f}</option>)}
-        </select>
-        <button onClick={() => setWtvMode(!wtvMode)}
-          style={{
-            background: wtvMode ? GOLD : "transparent",
-            color: wtvMode ? NAVY : GOLD,
-            border: `1.5px solid ${GOLD}`,
-            borderRadius: 8, padding: "9px 16px", fontSize: 12, fontWeight: 700, cursor: "pointer", letterSpacing: 0.5
-          }}>
-          {wtvMode ? "✦ WT Vision Mode ON" : "✦ WT Vision Mode"}
+        <button onClick={() => setLj(!lj)} style={{ background: lj ? ROSE : DARK3, border: `1px solid ${lj ? ROSE : DARK3}`, borderRadius: 8, padding: "8px 14px", color: lj ? CREAM : MUTED, fontSize: 13, fontWeight: 700, cursor: "pointer", transition: "all 0.2s" }}>
+          {lj ? "✦ LJ Focus ON" : "LJ Focus"}
         </button>
-        {(search || category !== "All" || feature !== "All" || wtvMode) && (
-          <button onClick={() => { setSearch(""); setCategory("All"); setFeature("All"); setWtvMode(false); }}
-            style={{ background: "transparent", color: MUTED, border: `1px solid #1e2d44`, borderRadius: 8, padding: "9px 12px", fontSize: 12, cursor: "pointer" }}>
-            Clear
-          </button>
-        )}
-        <span style={{ color: MUTED, fontSize: 12, marginLeft: "auto" }}>{filtered.length} use cases</span>
+        {(search || cat !== "All") && <button onClick={() => { setSearch(""); setCat("All"); }} style={{ background: "transparent", border: `1px solid ${MUTED}`, borderRadius: 8, padding: "8px 12px", color: MUTED, fontSize: 12, cursor: "pointer" }}>Clear</button>}
       </div>
-
-      {wtvMode && (
-        <div style={{ background: `linear-gradient(90deg, #1a2840, #162240)`, border: `1px solid ${GOLD}40`, borderRadius: 8, padding: "10px 16px", marginBottom: 20, color: GOLD, fontSize: 12 }}>
-          ✦ Showing {filtered.filter(u => u.wtv).length} WT Vision relevant use cases — filtered for Healthcare, Legal, Compliance, Professional, Research, Sales
-        </div>
-      )}
-
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 16 }}>
-        {filtered.map(uc => <UseCaseCard key={uc.id} uc={uc} wtvMode={wtvMode} />)}
+      <div style={{ fontSize: 12, color: MUTED, marginBottom: 14 }}>{filtered.length} of {ALL_USE_CASES.length} tools</div>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(310px, 1fr))", gap: 14 }}>
+        {filtered.map(u => <UseCase key={u.id} uc={u} lj={lj} />)}
       </div>
-
-      {filtered.length === 0 && (
-        <div style={{ textAlign: "center", color: MUTED, padding: "60px 0", fontSize: 14 }}>
-          No use cases match your filters. Try clearing some.
-        </div>
-      )}
-
-      <div style={{ marginTop: 24, textAlign: "center" }}>
-        <a href="https://claude.com/resources/use-cases" target="_blank" rel="noopener noreferrer"
-          style={{ color: GOLD, fontSize: 12, textDecoration: "none", border: `1px solid ${GOLD}50`, padding: "8px 20px", borderRadius: 6 }}>
-          View Full Library on claude.com →
-        </a>
-      </div>
+      {filtered.length === 0 && <div style={{ color: MUTED, textAlign: "center", padding: 48, fontSize: 15 }}>No tools match — try clearing filters.</div>}
     </div>
   );
 }
 
-const EMPTY_CLIENT = {
-  id: null, company: "", contactName: "", contactTitle: "", email: "", phone: "",
-  practiceType: "Healthcare", tier: "Prospect / Not Yet Qualified", status: "Prospect",
-  employees: "", location: "", notes: "", createdAt: "", wtvNotes: "", activityLog: []
-};
+const DEFAULT_CLIENT = { name: "", company: "", contact: "", email: "", phone: "", type: "Professional / Corporate", tier: TIERS[3], status: "Lead", goals: "", notes: "", activities: [] };
 
-function getToday() {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function abbreviateTier(tier) {
-  if (tier.startsWith("Tier 1")) return "T1";
-  if (tier.startsWith("Tier 2")) return "T2";
-  if (tier.startsWith("Tier 3")) return "T3";
-  return "Prospect";
-}
-
-function ClientsTab() {
-  const [clients, setClients] = useState([]);
-  const [view, setView] = useState("list");
-  const [clientView, setClientView] = useState("grid");
-  const [form, setForm] = useState({ ...EMPTY_CLIENT });
-  const [loading, setLoading] = useState(true);
-  const [activityEntry, setActivityEntry] = useState({ type: "Call", date: getToday(), note: "" });
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const result = await window.storage.get("wtvision-clients");
-        if (result) {
-          const parsed = JSON.parse(result.value);
-          setClients(parsed.map(c => ({ ...c, activityLog: c.activityLog || [] })));
-        }
-      } catch {}
-      setLoading(false);
-    })();
-  }, []);
-
-  const save = async (updated) => {
-    setClients(updated);
-    try { await window.storage.set("wtvision-clients", JSON.stringify(updated)); } catch {}
-  };
-
-  const openAdd = () => {
-    setForm({ ...EMPTY_CLIENT });
-    setActivityEntry({ type: "Call", date: getToday(), note: "" });
-    setView("add");
-  };
-
-  const openEdit = (client) => {
-    setForm({ ...client, activityLog: client.activityLog || [] });
-    setActivityEntry({ type: "Call", date: getToday(), note: "" });
-    setView("edit");
-  };
-
-  const addClient = async () => {
-    if (!form.company.trim()) return;
-    const newClient = { ...form, id: Date.now(), createdAt: new Date().toLocaleDateString() };
-    await save([...clients, newClient]);
-    setForm({ ...EMPTY_CLIENT });
-    setView("list");
-  };
-
-  const deleteClient = async (id) => {
-    await save(clients.filter(c => c.id !== id));
-    setView("list");
-  };
-
-  const updateClient = async () => {
-    await save(clients.map(c => c.id === form.id ? form : c));
-    setView("list");
-  };
-
-  const logActivity = () => {
-    if (!activityEntry.note.trim()) return;
-    const entry = { id: Date.now(), ...activityEntry };
-    setForm(f => ({ ...f, activityLog: [entry, ...(f.activityLog || [])] }));
-    setActivityEntry({ type: "Call", date: getToday(), note: "" });
-  };
-
-  // Dashboard stats
-  const total = clients.length;
-  const activeClients = clients.filter(c => c.status === "Active Client").length;
-  const proposalsOut = clients.filter(c => c.status === "Proposal Sent").length;
-  const prospects = clients.filter(c => c.status === "Prospect").length;
-  const inPipeline = clients.filter(c => c.status !== "On Hold").length;
-
-  const FInput = ({ label, field, placeholder, type = "text" }) => (
-    <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <label style={{ color: MUTED, fontSize: 11, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase" }}>{label}</label>
-      <input type={type} value={form[field]} onChange={e => setForm({ ...form, [field]: e.target.value })}
-        placeholder={placeholder}
-        style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 6, padding: "8px 12px", fontSize: 13, outline: "none" }} />
+function ClientModal({ client, onSave, onClose }) {
+  const [form, setForm] = useState({ ...DEFAULT_CLIENT, ...client });
+  const set = (k, v) => setForm(f => ({ ...f, [k]: v }));
+  const inp = (key, label, placeholder = "", full = false) => (
+    <div style={{ display: "flex", flexDirection: "column", gap: 4, gridColumn: full ? "1/-1" : "auto" }}>
+      <label style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>{label}</label>
+      <input value={form[key] || ""} onChange={e => set(key, e.target.value)} placeholder={placeholder} style={{ background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "8px 12px", color: CREAM, fontSize: 13 }} />
     </div>
   );
-
-  const FSelect = ({ label, field, options }) => (
+  const sel = (key, label, opts) => (
     <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-      <label style={{ color: MUTED, fontSize: 11, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase" }}>{label}</label>
-      <select value={form[field]} onChange={e => setForm({ ...form, [field]: e.target.value })}
-        style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 6, padding: "8px 12px", fontSize: 13 }}>
-        {options.map(o => <option key={o}>{o}</option>)}
+      <label style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>{label}</label>
+      <select value={form[key]} onChange={e => set(key, e.target.value)} style={{ background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "8px 12px", color: CREAM, fontSize: 13 }}>
+        {opts.map(o => <option key={o}>{o}</option>)}
       </select>
     </div>
   );
-
-  if (loading) return <div style={{ color: MUTED, padding: 40, textAlign: "center" }}>Loading client folders...</div>;
-
-  if (view === "add" || view === "edit") {
-    const isEdit = view === "edit";
-    const actLog = form.activityLog || [];
-    return (
-      <div style={{ padding: "24px 0" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 24 }}>
-          <button onClick={() => { setView("list"); setForm({ ...EMPTY_CLIENT }); }}
-            style={{ background: "transparent", color: MUTED, border: "none", cursor: "pointer", fontSize: 13 }}>← Back</button>
-          <h3 style={{ color: WHITE, margin: 0, fontFamily: "'Georgia', serif", fontSize: 18 }}>
-            {isEdit ? `Edit: ${form.company}` : "New Client Folder"}
-          </h3>
-        </div>
-
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, maxWidth: 720 }}>
-          <FInput label="Company / Practice Name *" field="company" placeholder="Murfreesboro Family Dental" />
-          <FSelect label="Practice Type" field="practiceType" options={PRACTICE_TYPES} />
-          <FInput label="Primary Contact Name" field="contactName" placeholder="Dr. Sarah Williams" />
-          <FInput label="Contact Title" field="contactTitle" placeholder="Owner / Office Manager" />
-          <FInput label="Email" field="email" placeholder="contact@practice.com" type="email" />
-          <FInput label="Phone" field="phone" placeholder="(615) 000-0000" />
-          <FInput label="Location / City" field="location" placeholder="Murfreesboro, TN" />
-          <FInput label="Number of Employees" field="employees" placeholder="15" />
-          <FSelect label="Current Tier / Stage" field="tier" options={TIERS} />
-          <FSelect label="Pipeline Status" field="status" options={STATUSES} />
-        </div>
-
-        <div style={{ marginTop: 16, display: "flex", flexDirection: "column", gap: 4, maxWidth: 720 }}>
-          <label style={{ color: MUTED, fontSize: 11, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase" }}>WT Vision Notes / Compliance Flags</label>
-          <textarea value={form.wtvNotes} onChange={e => setForm({ ...form, wtvNotes: e.target.value })}
-            placeholder="AI tools in use, compliance risks identified, SB 1580 flags, follow-up notes..."
-            rows={4}
-            style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 6, padding: "8px 12px", fontSize: 13, outline: "none", resize: "vertical" }} />
-        </div>
-
-        {/* Activity Log */}
-        <div style={{ marginTop: 28, maxWidth: 720 }}>
-          <div style={{ color: GOLD, fontSize: 11, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase", marginBottom: 14, borderBottom: `1px solid #1e2d44`, paddingBottom: 8 }}>
-            Activity Log
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "#0008", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={onClose}>
+      <div style={{ background: DARK2, border: `1px solid ${DARK3}`, borderRadius: 16, padding: 28, width: "min(600px, 95vw)", maxHeight: "90vh", overflowY: "auto" }} onClick={e => e.stopPropagation()}>
+        <div style={{ fontWeight: 700, fontSize: 17, color: CREAM, marginBottom: 20 }}>{client.id ? "Edit Client" : "Add Client"}</div>
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14 }}>
+          {inp("name", "Client Name *", "Full name", true)}
+          {inp("contact", "Contact Person", "If company")}
+          {inp("email", "Email", "email@example.com")}
+          {inp("phone", "Phone", "(555) 000-0000")}
+          {sel("type", "Client Type", CLIENT_TYPES)}
+          {sel("status", "Pipeline Stage", STATUSES)}
+          {sel("tier", "Service Tier", TIERS)}
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, gridColumn: "1/-1" }}>
+            <label style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>Coaching Goals</label>
+            <textarea value={form.goals || ""} onChange={e => set("goals", e.target.value)} rows={2} placeholder="What she wants to achieve…" style={{ background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "8px 12px", color: CREAM, fontSize: 13, resize: "vertical" }} />
           </div>
-
-          {/* Add entry row */}
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16, alignItems: "flex-end" }}>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label style={{ color: MUTED, fontSize: 10, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase" }}>Type</label>
-              <select value={activityEntry.type} onChange={e => setActivityEntry({ ...activityEntry, type: e.target.value })}
-                style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 6, padding: "7px 10px", fontSize: 12 }}>
-                {ACTIVITY_TYPES.map(t => <option key={t}>{t}</option>)}
-              </select>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-              <label style={{ color: MUTED, fontSize: 10, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase" }}>Date</label>
-              <input type="date" value={activityEntry.date} onChange={e => setActivityEntry({ ...activityEntry, date: e.target.value })}
-                style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 6, padding: "7px 10px", fontSize: 12, outline: "none" }} />
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: 4, flex: 1, minWidth: 180 }}>
-              <label style={{ color: MUTED, fontSize: 10, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase" }}>Note</label>
-              <input value={activityEntry.note} onChange={e => setActivityEntry({ ...activityEntry, note: e.target.value })}
-                onKeyDown={e => { if (e.key === "Enter") logActivity(); }}
-                placeholder="What happened?"
-                style={{ background: DARK3, border: `1px solid #1e2d44`, color: WHITE, borderRadius: 6, padding: "7px 10px", fontSize: 12, outline: "none" }} />
-            </div>
-            <button onClick={logActivity}
-              style={{ background: DARK3, color: GOLD, border: `1px solid ${GOLD}50`, borderRadius: 6, padding: "7px 16px", fontSize: 12, cursor: "pointer", fontWeight: 700, alignSelf: "flex-end" }}>
-              Log
-            </button>
+          <div style={{ display: "flex", flexDirection: "column", gap: 4, gridColumn: "1/-1" }}>
+            <label style={{ fontSize: 11, color: MUTED, fontWeight: 600 }}>Notes</label>
+            <textarea value={form.notes || ""} onChange={e => set("notes", e.target.value)} rows={3} placeholder="Key context, patterns, session history…" style={{ background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "8px 12px", color: CREAM, fontSize: 13, resize: "vertical" }} />
           </div>
-
-          {/* Existing entries */}
-          {actLog.length === 0 ? (
-            <div style={{ color: MUTED, fontSize: 12, fontStyle: "italic", padding: "12px 0" }}>No activity logged yet.</div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {actLog.map(entry => (
-                <div key={entry.id} style={{ display: "flex", gap: 10, alignItems: "flex-start", background: DARK3, borderRadius: 6, padding: "8px 12px" }}>
-                  <span style={{
-                    background: (ACTIVITY_TYPE_COLORS[entry.type] || "#888") + "22",
-                    color: ACTIVITY_TYPE_COLORS[entry.type] || "#888",
-                    fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 4, letterSpacing: 0.5,
-                    textTransform: "uppercase", whiteSpace: "nowrap", flexShrink: 0
-                  }}>
-                    {entry.type}
-                  </span>
-                  <span style={{ color: MUTED, fontSize: 11, whiteSpace: "nowrap", flexShrink: 0 }}>{entry.date}</span>
-                  <span style={{ color: WHITE, fontSize: 12, lineHeight: 1.5, flex: 1 }}>{entry.note}</span>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
-
-        <div style={{ marginTop: 24, display: "flex", gap: 12 }}>
-          <button onClick={isEdit ? updateClient : addClient}
-            style={{ background: GOLD, color: NAVY, border: "none", borderRadius: 8, padding: "10px 28px", fontWeight: 800, fontSize: 13, cursor: "pointer", letterSpacing: 0.5 }}>
-            {isEdit ? "Save Changes" : "Create Client Folder"}
-          </button>
-          <button onClick={() => { setView("list"); setForm({ ...EMPTY_CLIENT }); }}
-            style={{ background: "transparent", color: MUTED, border: `1px solid #1e2d44`, borderRadius: 8, padding: "10px 20px", fontSize: 13, cursor: "pointer" }}>
-            Cancel
-          </button>
-          {isEdit && (
-            <button onClick={() => { if (window.confirm(`Delete folder for ${form.company}?`)) deleteClient(form.id); }}
-              style={{ background: "transparent", color: "#cc4444", border: `1px solid #cc444430`, borderRadius: 8, padding: "10px 20px", fontSize: 13, cursor: "pointer", marginLeft: "auto" }}>
-              Delete Client
-            </button>
-          )}
+        <div style={{ display: "flex", gap: 10, marginTop: 22, justifyContent: "flex-end" }}>
+          <button onClick={onClose} style={{ background: "transparent", border: `1px solid ${MUTED}`, borderRadius: 8, padding: "9px 18px", color: MUTED, cursor: "pointer" }}>Cancel</button>
+          <button onClick={() => { if (!form.name.trim()) return; onSave({ ...form, id: client.id || Date.now() }); }} style={{ background: ROSE, border: "none", borderRadius: 8, padding: "9px 22px", color: CREAM, fontWeight: 700, cursor: "pointer" }}>Save</button>
         </div>
-      </div>
-    );
-  }
-
-  // Pipeline view
-  const renderPipeline = () => (
-    <div style={{ overflowX: "auto", paddingBottom: 16 }}>
-      <div style={{ display: "flex", gap: 14, minWidth: "fit-content", paddingBottom: 4 }}>
-        {STATUSES.map(status => {
-          const col = STATUS_COLORS[status] || "#666";
-          const colClients = clients.filter(c => c.status === status);
-          return (
-            <div key={status} style={{ width: 210, flexShrink: 0, display: "flex", flexDirection: "column", gap: 8 }}>
-              {/* Column header */}
-              <div style={{
-                background: col + "22",
-                border: `1px solid ${col}55`,
-                borderRadius: 8,
-                padding: "8px 12px",
-                display: "flex",
-                justifyContent: "space-between",
-                alignItems: "center"
-              }}>
-                <span style={{ color: col, fontSize: 11, fontWeight: 700, letterSpacing: 0.5 }}>{status}</span>
-                <span style={{ background: col + "44", color: col, fontSize: 11, fontWeight: 800, borderRadius: 10, padding: "1px 8px" }}>{colClients.length}</span>
-              </div>
-              {/* Cards */}
-              {colClients.map(client => {
-                const lastActivity = client.activityLog && client.activityLog.length > 0 ? client.activityLog[0].date : null;
-                return (
-                  <div key={client.id}
-                    onClick={() => openEdit(client)}
-                    style={{
-                      background: DARK2,
-                      border: `1px solid #1e2d44`,
-                      borderRadius: 8,
-                      padding: "10px 12px",
-                      cursor: "pointer",
-                      transition: "all 0.15s",
-                    }}
-                    onMouseEnter={e => { e.currentTarget.style.borderColor = col; e.currentTarget.style.transform = "translateY(-1px)"; }}
-                    onMouseLeave={e => { e.currentTarget.style.borderColor = "#1e2d44"; e.currentTarget.style.transform = "translateY(0)"; }}
-                  >
-                    <div style={{ color: WHITE, fontWeight: 700, fontSize: 13, fontFamily: "'Georgia', serif", marginBottom: 4, lineHeight: 1.3 }}>{client.company}</div>
-                    <div style={{ color: MUTED, fontSize: 11, marginBottom: 2 }}>{client.practiceType}</div>
-                    {client.contactName && <div style={{ color: GOLD, fontSize: 11, marginBottom: 2 }}>{client.contactName}</div>}
-                    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6 }}>
-                      <span style={{ color: "#4a6080", fontSize: 10, fontWeight: 600 }}>{abbreviateTier(client.tier)}</span>
-                      {lastActivity && <span style={{ color: "#2a4060", fontSize: 10 }}>{lastActivity}</span>}
-                    </div>
-                  </div>
-                );
-              })}
-              {colClients.length === 0 && (
-                <div style={{ color: "#2a3f5f", fontSize: 11, textAlign: "center", padding: "12px 0", fontStyle: "italic" }}>Empty</div>
-              )}
-            </div>
-          );
-        })}
       </div>
     </div>
   );
+}
+
+function ActivityLog({ client, onAddActivity, onClose }) {
+  const [text, setText] = useState("");
+  const [type, setType] = useState("Session");
+  const activities = client.activities || [];
+  return (
+    <div style={{ position: "fixed", inset: 0, background: "#0009", zIndex: 100, display: "flex", alignItems: "center", justifyContent: "center" }} onClick={onClose}>
+      <div style={{ background: DARK2, border: `1px solid ${DARK3}`, borderRadius: 16, padding: 28, width: "min(540px, 95vw)", maxHeight: "85vh", display: "flex", flexDirection: "column", gap: 16 }} onClick={e => e.stopPropagation()}>
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+          <div style={{ fontWeight: 700, fontSize: 16, color: CREAM }}>{client.name} — Activity Log</div>
+          <button onClick={onClose} style={{ background: "transparent", border: "none", color: MUTED, fontSize: 20, cursor: "pointer" }}>✕</button>
+        </div>
+        <div style={{ display: "flex", gap: 8 }}>
+          <select value={type} onChange={e => setType(e.target.value)} style={{ background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "7px 10px", color: CREAM, fontSize: 13 }}>
+            {ACTIVITY_TYPES.map(t => <option key={t}>{t}</option>)}
+          </select>
+          <input value={text} onChange={e => setText(e.target.value)} onKeyDown={e => { if (e.key === "Enter" && text.trim()) { onAddActivity(type, text); setText(""); } }} placeholder="Log a session, email, note…" style={{ flex: 1, background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "7px 12px", color: CREAM, fontSize: 13 }} />
+          <button onClick={() => { if (text.trim()) { onAddActivity(type, text); setText(""); } }} style={{ background: ROSE, border: "none", borderRadius: 8, padding: "7px 14px", color: CREAM, fontWeight: 700, cursor: "pointer" }}>Add</button>
+        </div>
+        <div style={{ flex: 1, overflowY: "auto", display: "flex", flexDirection: "column", gap: 8, maxHeight: 320 }}>
+          {activities.length === 0 && <div style={{ color: MUTED, fontSize: 13, textAlign: "center", padding: 24 }}>No activity yet. Log a session or note above.</div>}
+          {[...activities].reverse().map((a, i) => (
+            <div key={i} style={{ background: DARK3, borderRadius: 10, padding: "10px 14px", display: "flex", gap: 10, alignItems: "flex-start" }}>
+              <span style={{ background: ACTIVITY_COLORS[a.type] || MUTED, color: CREAM, fontSize: 10, fontWeight: 700, padding: "2px 7px", borderRadius: 8, flexShrink: 0, marginTop: 1 }}>{a.type}</span>
+              <div style={{ flex: 1 }}>
+                <div style={{ color: CREAM, fontSize: 13 }}>{a.text}</div>
+                <div style={{ color: MUTED, fontSize: 11, marginTop: 3 }}>{a.date}</div>
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ClientCard({ client, onEdit, onDelete, onLog }) {
+  return (
+    <div style={{ background: DARK2, border: `1px solid ${DARK3}`, borderRadius: 14, padding: "18px 20px", display: "flex", flexDirection: "column", gap: 10, position: "relative" }}>
+      <div style={{ position: "absolute", top: 14, right: 14 }}>
+        <span style={{ background: STATUS_COLORS[client.status] || DARK3, color: CREAM, fontSize: 10, fontWeight: 700, padding: "2px 9px", borderRadius: 10 }}>{client.status}</span>
+      </div>
+      <div style={{ fontWeight: 700, fontSize: 16, color: CREAM, paddingRight: 100 }}>{client.name}</div>
+      {client.contact && <div style={{ fontSize: 12, color: MUTED }}>{client.contact}</div>}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        {client.email && <a href={`mailto:${client.email}`} style={{ color: ROSE_L, fontSize: 12, textDecoration: "none" }}>✉ {client.email}</a>}
+        {client.phone && <a href={`tel:${client.phone}`} style={{ color: ROSE_L, fontSize: 12, textDecoration: "none", marginLeft: client.email ? 10 : 0 }}>📞 {client.phone}</a>}
+      </div>
+      <div style={{ fontSize: 12, color: MUTED }}>{client.type}</div>
+      {client.tier && client.tier !== TIERS[3] && <div style={{ fontSize: 11, color: GOLD, fontWeight: 600 }}>{client.tier}</div>}
+      {client.goals && <div style={{ fontSize: 12, color: MUTED, fontStyle: "italic", lineHeight: 1.5 }}>"{client.goals}"</div>}
+      {client.activities && client.activities.length > 0 && (
+        <div style={{ fontSize: 11, color: MUTED }}>Last: {client.activities[client.activities.length - 1].text.slice(0, 55)}…</div>
+      )}
+      <div style={{ display: "flex", gap: 8, marginTop: 4 }}>
+        <button onClick={() => onLog(client)} style={{ flex: 1, background: `${ROSE}22`, border: `1px solid ${ROSE}44`, borderRadius: 8, padding: "6px 10px", color: ROSE_L, fontSize: 12, cursor: "pointer", fontWeight: 600 }}>Activity Log</button>
+        <button onClick={() => onEdit(client)} style={{ flex: 1, background: DARK3, border: `1px solid ${DARK3}`, borderRadius: 8, padding: "6px 10px", color: MUTED, fontSize: 12, cursor: "pointer" }}>Edit</button>
+        <button onClick={() => onDelete(client.id)} style={{ background: "transparent", border: `1px solid #442222`, borderRadius: 8, padding: "6px 10px", color: "#aa4444", fontSize: 12, cursor: "pointer" }}>✕</button>
+      </div>
+    </div>
+  );
+}
+
+function PipelineView({ clients, onEdit, onLog }) {
+  return (
+    <div style={{ display: "flex", gap: 12, overflowX: "auto", paddingBottom: 12 }}>
+      {STATUSES.map(status => {
+        const col = clients.filter(c => c.status === status);
+        return (
+          <div key={status} style={{ minWidth: 220, flex: "0 0 220px" }}>
+            <div style={{ background: STATUS_COLORS[status] || DARK3, borderRadius: "8px 8px 0 0", padding: "7px 12px", display: "flex", justifyContent: "space-between" }}>
+              <span style={{ color: CREAM, fontSize: 11, fontWeight: 700 }}>{status}</span>
+              <span style={{ color: CREAM, fontSize: 11 }}>{col.length}</span>
+            </div>
+            <div style={{ background: DARK3, borderRadius: "0 0 8px 8px", padding: 10, display: "flex", flexDirection: "column", gap: 8, minHeight: 80 }}>
+              {col.map(c => (
+                <div key={c.id} style={{ background: DARK2, borderRadius: 8, padding: "10px 12px", cursor: "pointer" }} onClick={() => onEdit(c)}>
+                  <div style={{ color: CREAM, fontWeight: 600, fontSize: 13 }}>{c.name}</div>
+                  {c.tier && c.tier !== TIERS[3] && <div style={{ color: GOLD, fontSize: 10, marginTop: 3 }}>{c.tier.split("—")[0].trim()}</div>}
+                  {c.email && <div style={{ marginTop: 4 }}><a href={`mailto:${c.email}`} style={{ color: ROSE_L, fontSize: 11, textDecoration: "none" }} onClick={e => e.stopPropagation()}>✉</a></div>}
+                  <button onClick={e => { e.stopPropagation(); onLog(c); }} style={{ marginTop: 6, background: "transparent", border: `1px solid ${DARK3}`, borderRadius: 6, padding: "3px 8px", color: MUTED, fontSize: 10, cursor: "pointer" }}>Log</button>
+                </div>
+              ))}
+              {col.length === 0 && <div style={{ color: MUTED, fontSize: 11, textAlign: "center", padding: "12px 0" }}>—</div>}
+            </div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+function ClientsTab() {
+  const [clients, setClients] = useState(() => { try { return JSON.parse(localStorage.getItem("lj_clients") || "[]"); } catch { return []; } });
+  const [modal, setModal] = useState(null);
+  const [logClient, setLogClient] = useState(null);
+  const [view, setView] = useState("grid");
+  const [delConfirm, setDelConfirm] = useState(null);
+
+  useEffect(() => { localStorage.setItem("lj_clients", JSON.stringify(clients)); }, [clients]);
+
+  const save = c => {
+    setClients(prev => c.id && prev.find(x => x.id === c.id) ? prev.map(x => x.id === c.id ? c : x) : [...prev, c]);
+    setModal(null);
+  };
+  const del = id => { setClients(p => p.filter(x => x.id !== id)); setDelConfirm(null); };
+  const addActivity = (cid, type, text) => {
+    const date = new Date().toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+    setClients(p => p.map(x => x.id === cid ? { ...x, activities: [...(x.activities || []), { type, text, date }] } : x));
+    setLogClient(c => c && c.id === cid ? { ...c, activities: [...(c.activities || []), { type, text, date }] } : c);
+  };
+
+  const active = clients.filter(c => c.status === "Active Client").length;
+  const leads = clients.filter(c => ["Lead", "Discovery Call Scheduled", "Discovery Call Done", "Proposal Sent"].includes(c.status)).length;
+  const alumni = clients.filter(c => c.status === "Alumni").length;
 
   return (
-    <div style={{ padding: "24px 0" }}>
-
-      {/* Dashboard Summary */}
-      {clients.length > 0 && (
-        <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 24 }}>
-          {[
-            { label: "Total", value: total, color: GOLD },
-            { label: "Active Clients", value: activeClients, color: "#44aa66" },
-            { label: "Proposals Out", value: proposalsOut, color: "#cc7733" },
-            { label: "Prospects", value: prospects, color: "#4a6080" },
-            { label: "In Pipeline", value: inPipeline, color: "#8877cc" },
-          ].map(chip => (
-            <div key={chip.label} style={{
-              background: DARK2,
-              border: `1px solid ${chip.color}44`,
-              borderRadius: 10,
-              padding: "12px 20px",
-              minWidth: 90,
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              gap: 4,
-            }}>
-              <span style={{ color: chip.color, fontSize: 24, fontWeight: 900, lineHeight: 1 }}>{chip.value}</span>
-              <span style={{ color: MUTED, fontSize: 10, fontWeight: 600, letterSpacing: 0.5, textTransform: "uppercase", whiteSpace: "nowrap" }}>{chip.label}</span>
-            </div>
+    <div>
+      <div style={{ display: "flex", gap: 12, marginBottom: 20, flexWrap: "wrap" }}>
+        {[["Total", clients.length, ROSE], ["Active Clients", active, "#44aa66"], ["In Pipeline", leads, GOLD], ["Alumni", alumni, "#6699ff"]].map(([label, count, color]) => (
+          <div key={label} style={{ background: DARK2, border: `1px solid ${DARK3}`, borderRadius: 12, padding: "12px 20px", minWidth: 120, textAlign: "center" }}>
+            <div style={{ fontSize: 24, fontWeight: 800, color }}>{count}</div>
+            <div style={{ fontSize: 11, color: MUTED, marginTop: 2 }}>{label}</div>
+          </div>
+        ))}
+        <div style={{ flex: 1 }} />
+        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+          {["grid", "pipeline"].map(v => (
+            <button key={v} onClick={() => setView(v)} style={{ background: view === v ? ROSE : DARK3, border: "none", borderRadius: 8, padding: "8px 14px", color: view === v ? CREAM : MUTED, fontWeight: 600, fontSize: 12, cursor: "pointer", textTransform: "capitalize" }}>{v}</button>
           ))}
+          <button onClick={() => setModal({})} style={{ background: ROSE, border: "none", borderRadius: 8, padding: "8px 18px", color: CREAM, fontWeight: 700, fontSize: 13, cursor: "pointer", marginLeft: 4 }}>+ Add Client</button>
         </div>
-      )}
-
-      {/* Header */}
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-        <div style={{ color: MUTED, fontSize: 12 }}>{clients.length} client folder{clients.length !== 1 ? "s" : ""}</div>
-        <button onClick={openAdd}
-          style={{ background: GOLD, color: NAVY, border: "none", borderRadius: 8, padding: "10px 20px", fontWeight: 800, fontSize: 13, cursor: "pointer", letterSpacing: 0.5 }}>
-          + New Client Folder
-        </button>
       </div>
 
-      {/* View Toggle */}
-      {clients.length > 0 && (
-        <div style={{ display: "flex", gap: 2, marginBottom: 20 }}>
-          {["grid", "pipeline"].map(v => (
-            <button key={v} onClick={() => setClientView(v)}
-              style={{
-                background: clientView === v ? DARK3 : "transparent",
-                color: clientView === v ? GOLD : MUTED,
-                border: `1px solid ${clientView === v ? GOLD + "55" : "#1e2d44"}`,
-                borderRadius: 6,
-                padding: "7px 18px",
-                fontSize: 12,
-                fontWeight: clientView === v ? 700 : 400,
-                cursor: "pointer",
-                textTransform: "capitalize",
-                letterSpacing: 0.5,
-              }}>
-              {v === "grid" ? "⊞ Grid" : "⋮⋮ Pipeline"}
-            </button>
+      {clients.length === 0 && (
+        <div style={{ textAlign: "center", padding: "60px 20px", color: MUTED }}>
+          <div style={{ fontSize: 40, marginBottom: 12 }}>♥</div>
+          <div style={{ fontSize: 16, fontWeight: 700, color: CREAM, marginBottom: 8 }}>No clients yet</div>
+          <div style={{ fontSize: 13 }}>Add your first coaching client to start tracking.</div>
+        </div>
+      )}
+
+      {view === "grid" && clients.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
+          {clients.map(c => (
+            <ClientCard key={c.id} client={c}
+              onEdit={cl => setModal(cl)}
+              onDelete={id => setDelConfirm(id)}
+              onLog={cl => setLogClient(cl)} />
           ))}
         </div>
       )}
 
-      {clients.length === 0 ? (
-        <div style={{ textAlign: "center", padding: "80px 20px", border: `1px dashed #1e2d44`, borderRadius: 12 }}>
-          <div style={{ fontSize: 32, marginBottom: 12 }}>📁</div>
-          <div style={{ color: WHITE, fontSize: 16, fontFamily: "'Georgia', serif", marginBottom: 8 }}>No client folders yet</div>
-          <div style={{ color: MUTED, fontSize: 13, marginBottom: 20 }}>When you land your first client, create their folder here — pre-loaded with company info, contact details, and compliance notes.</div>
-          <button onClick={openAdd}
-            style={{ background: GOLD, color: NAVY, border: "none", borderRadius: 8, padding: "10px 24px", fontWeight: 800, fontSize: 13, cursor: "pointer" }}>
-            Create First Client Folder
-          </button>
-        </div>
-      ) : clientView === "pipeline" ? renderPipeline() : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
-          {clients.map(client => (
-            <div key={client.id}
-              style={{ background: DARK2, border: `1px solid #1e2d44`, borderRadius: 10, padding: "18px 20px", cursor: "pointer", transition: "all 0.2s" }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor = GOLD; }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor = "#1e2d44"; }}
-            >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 }}>
-                <CategoryBadge label={client.practiceType} />
-                <span style={{ background: (STATUS_COLORS[client.status] || "#666") + "33", color: STATUS_COLORS[client.status] || "#666", fontSize: 10, fontWeight: 700, padding: "2px 8px", borderRadius: 4, letterSpacing: 0.5 }}>
-                  {client.status}
-                </span>
-              </div>
-              <div style={{ color: WHITE, fontWeight: 700, fontSize: 15, fontFamily: "'Georgia', serif", marginBottom: 4 }}>{client.company}</div>
-              {client.contactName && <div style={{ color: GOLD, fontSize: 12, marginBottom: 2 }}>{client.contactName}{client.contactTitle ? ` · ${client.contactTitle}` : ""}</div>}
-              {client.location && <div style={{ color: MUTED, fontSize: 12, marginBottom: 2 }}>{client.location}</div>}
-              {client.email && (
-                <div style={{ marginBottom: 2 }}>
-                  <a href={`mailto:${client.email}`} onClick={e => e.stopPropagation()}
-                    style={{ color: GOLD, fontSize: 11, textDecoration: "none" }}
-                    onMouseEnter={e => e.currentTarget.style.textDecoration = "underline"}
-                    onMouseLeave={e => e.currentTarget.style.textDecoration = "none"}>
-                    {client.email}
-                  </a>
-                </div>
-              )}
-              {client.phone && (
-                <div style={{ marginBottom: 6 }}>
-                  <a href={`tel:${client.phone}`} onClick={e => e.stopPropagation()}
-                    style={{ color: GOLD, fontSize: 11, textDecoration: "none" }}
-                    onMouseEnter={e => e.currentTarget.style.textDecoration = "underline"}
-                    onMouseLeave={e => e.currentTarget.style.textDecoration = "none"}>
-                    {client.phone}
-                  </a>
-                </div>
-              )}
-              <div style={{ color: "#4a6080", fontSize: 11, marginBottom: 14, fontStyle: "italic" }}>{client.tier}</div>
-              {client.wtvNotes && (
-                <div style={{ background: DARK3, borderRadius: 6, padding: "8px 10px", fontSize: 11, color: MUTED, marginBottom: 12, lineHeight: 1.5 }}>
-                  {client.wtvNotes.length > 100 ? client.wtvNotes.slice(0, 100) + "..." : client.wtvNotes}
-                </div>
-              )}
-              {client.activityLog && client.activityLog.length > 0 && (
-                <div style={{ color: "#2a4060", fontSize: 10, marginBottom: 8 }}>
-                  Last activity: {client.activityLog[0].date} · {client.activityLog[0].type}
-                </div>
-              )}
-              <div style={{ display: "flex", gap: 8 }}>
-                <button onClick={() => openEdit(client)}
-                  style={{ flex: 1, background: "transparent", color: GOLD, border: `1px solid ${GOLD}50`, borderRadius: 6, padding: "7px 0", fontSize: 12, cursor: "pointer", fontWeight: 600 }}>
-                  Edit
-                </button>
-                <button onClick={() => { if (window.confirm(`Delete folder for ${client.company}?`)) deleteClient(client.id); }}
-                  style={{ background: "transparent", color: "#cc4444", border: `1px solid #cc444430`, borderRadius: 6, padding: "7px 14px", fontSize: 12, cursor: "pointer" }}>
-                  ✕
-                </button>
-              </div>
-              {client.createdAt && <div style={{ color: "#2a3f5f", fontSize: 10, marginTop: 8 }}>Created {client.createdAt}</div>}
+      {view === "pipeline" && clients.length > 0 && (
+        <PipelineView clients={clients} onEdit={cl => setModal(cl)} onLog={cl => setLogClient(cl)} />
+      )}
+
+      {modal !== null && (
+        <ClientModal client={modal} onSave={save} onClose={() => setModal(null)} />
+      )}
+      {logClient && (
+        <ActivityLog client={logClient} onAddActivity={(type, text) => addActivity(logClient.id, type, text)} onClose={() => setLogClient(null)} />
+      )}
+      {delConfirm && (
+        <div style={{ position: "fixed", inset: 0, background: "#0008", zIndex: 200, display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ background: DARK2, borderRadius: 14, padding: 28, maxWidth: 360, textAlign: "center" }}>
+            <div style={{ color: CREAM, fontWeight: 700, marginBottom: 10 }}>Delete this client?</div>
+            <div style={{ color: MUTED, fontSize: 13, marginBottom: 20 }}>This can't be undone.</div>
+            <div style={{ display: "flex", gap: 10, justifyContent: "center" }}>
+              <button onClick={() => setDelConfirm(null)} style={{ background: DARK3, border: "none", borderRadius: 8, padding: "8px 18px", color: MUTED, cursor: "pointer" }}>Cancel</button>
+              <button onClick={() => del(delConfirm)} style={{ background: "#882222", border: "none", borderRadius: 8, padding: "8px 18px", color: CREAM, fontWeight: 700, cursor: "pointer" }}>Delete</button>
             </div>
-          ))}
+          </div>
         </div>
       )}
     </div>
   );
 }
 
-// ─── PLAYBOOK TAB ────────────────────────────────────────────────────────────
+const QUALIFICATION_ITEMS = [
+  { id: "q1", label: "She is a professional woman, 35–55, earning her own income" },
+  { id: "q2", label: "She has a clear pattern of choosing unavailable or incompatible partners" },
+  { id: "q3", label: "She's currently single or recently ended a relationship" },
+  { id: "q4", label: "She wants a committed, long-term relationship — not casual dating" },
+  { id: "q5", label: "She's ready to look inward, not just 'fix' the men she chooses" },
+  { id: "q6", label: "She can make a financial investment in herself (not in financial crisis)" },
+  { id: "q7", label: "She is NOT currently in an unsafe or actively abusive situation (refer to crisis resources first)" },
+  { id: "q8", label: "She has some prior therapy or personal growth experience (coachable foundation)" },
+  { id: "q9", label: "She can commit to the full program timeline without major life disruptions" },
+  { id: "q10", label: "She's open to being challenged and receiving direct feedback" },
+];
 
 const OUTREACH_TEMPLATES = [
   {
-    tag: "INITIAL CONTACT",
-    tagColor: "#4488cc",
-    title: "Cold Outreach",
-    subject: "[Practice Name] — SB 1580 Is Active. Are You Covered?",
+    id: "t1",
+    label: "Cold DM — Instagram / LinkedIn",
+    subject: "",
     body: `Hi [Name],
 
-Tennessee's AI disclosure law has been in effect since July 1st, and most [healthcare practices / dental offices / law firms] I speak with haven't taken the formal steps to document their compliance — which means they're operating with real exposure right now.
+Your [profile / post about X] caught my attention and I had to reach out.
 
-I run WT Vision LLC. We help Tennessee businesses inventory their AI tools, assess risk under SB 1580, and put the documentation in place to protect them.
+I work with professional women who keep finding themselves in the same type of relationship — smart, successful women who have everything together except this one area of their life.
 
-I'd like to offer you a complimentary 20-minute AI exposure review — no commitment, just a clear picture of where your practice stands.
+Sound familiar? You may not even realize there's a pattern at play.
 
-Are you open to a quick call this week?
+I'm LaTrece Jones, a relationship coach, and I help women like you identify exactly why they keep choosing the wrong man — so they can break the cycle before making a commitment they'll regret.
 
-[Your name]
-WT Vision LLC
-[Phone] | wtvision.me@gmail.com`,
+If this resonates, I'd love to have a quick 20-minute conversation — no pressure, no pitch. Just clarity.
+
+Would that be of interest?
+
+— LaTrece`,
   },
   {
-    tag: "5–7 DAYS AFTER COLD",
-    tagColor: GOLD,
-    title: "Follow-Up",
-    subject: "Re: [Practice Name] — Quick Follow-Up",
+    id: "t2",
+    label: "Post-Webinar / Event Follow-Up",
+    subject: "Great connecting at [Event] — a thought for you",
     body: `Hi [Name],
 
-Following up on my note from last week.
+It was so great to [meet you / see you in the room] at [Event Name] last [day].
 
-With SB 1580 now active, enforcement is live — and most practices I speak with are surprised to find out how many AI-powered tools they're using without any compliance documentation in place.
+What you shared about [specific thing they said] really stayed with me.
 
-If the timing wasn't right, no worries. But if you'd like to know exactly where you stand, I can walk you through our checklist in 15 minutes — no slides, no pitch, just clarity.
+That moment — when a successful woman realizes the relationship area of her life feels out of her control — is exactly why I do this work.
 
-Worth a quick call?
+I help professional women identify the unconscious patterns driving their relationship choices, so they stop committing to the wrong man and start attracting the right one.
 
-[Your name]
-WT Vision LLC`,
+I have a few spots opening up for my private coaching program, and I thought of you.
+
+Would you be open to a 20-minute discovery call this week? I think you'd walk away with a lot of clarity, regardless of next steps.
+
+Warmly,
+LaTrece Jones
+Relationship Coach
+[calendly link]`,
   },
   {
-    tag: "AFTER DISCOVERY CALL",
-    tagColor: "#44aa66",
-    title: "Post-Discovery Call",
-    subject: "Next Steps for [Practice Name] — AI Governance",
+    id: "t3",
+    label: "Post-Discovery Call Follow-Up",
+    subject: "Your next step, [Name]",
     body: `Hi [Name],
 
-Great speaking with you today. Based on what we discussed, here's where I'd recommend starting:
+It was such an honor to speak with you today.
 
-[Recommended tier and one sentence on why it fits their situation]
+What you shared about [specific thing from call] confirmed for me that you are exactly who I do this work for.
 
-I'll send over a formal proposal by [date]. In the meantime, a few things worth noting from our conversation:
+Based on our conversation, I believe the [Program Name] is the right fit for you. Here's what I see for you:
 
-• [Specific AI tool or risk you identified]
-• [Compliance gap or urgency flag]
-• [Any quick win they can act on immediately]
+The pattern at play: [brief summary of what you observed]
+What shifts when we work together: [2-3 transformation points]
+The program: [Name], [duration], [what's included]
+Investment: [tier price]
 
-Looking forward to partnering with you on this.
+The women I work with who get the most dramatic results are the ones who stop waiting for the right time and decide that now is the time.
 
-[Your name]
-WT Vision LLC
-[Phone]`,
+You can confirm your spot here: [link]
+
+Questions? Reply to this email or book a follow-up call: [link]
+
+I'm rooting for you,
+LaTrece`,
   },
-];
+  {
+    id: "t4",
+    label: "Referral Partner Outreach (Therapist / Matchmaker)",
+    subject: "A referral partnership that serves your clients",
+    body: `Hi [Name],
 
-const QUAL_ITEMS = [
-  // AI EXPOSURE
-  { cat: "AI EXPOSURE", catColor: "#4488cc", text: "Uses AI chatbots, automated messaging, or AI phone systems with customers/patients" },
-  { cat: "AI EXPOSURE", catColor: "#4488cc", text: "Uses AI for scheduling, intake, or triage workflows" },
-  { cat: "AI EXPOSURE", catColor: "#4488cc", text: "Uses AI-generated content in marketing, emails, or client communications" },
-  // BUSINESS PROFILE
-  { cat: "BUSINESS PROFILE", catColor: "#8877cc", text: "Located in Tennessee or actively serves Tennessee consumers" },
-  { cat: "BUSINESS PROFILE", catColor: "#8877cc", text: "Healthcare, dental, legal, financial, or professional services industry" },
-  { cat: "BUSINESS PROFILE", catColor: "#8877cc", text: "10 or more employees" },
-  // COMPLIANCE GAP
-  { cat: "COMPLIANCE GAP", catColor: "#cc7733", text: "No formal AI use policy or governance documentation exists" },
-  { cat: "COMPLIANCE GAP", catColor: "#cc7733", text: "Has not conducted an AI risk assessment in the past 12 months" },
-  // DECISION READINESS
-  { cat: "DECISION READINESS", catColor: GOLD, text: "You are speaking with an owner, partner, or C-level decision-maker" },
-  { cat: "DECISION READINESS", catColor: GOLD, text: "Prospect has expressed concern about compliance, legal risk, or staying current with AI" },
+I came across your work on [platform/referral] and I'm impressed by how you show up for [their niche].
+
+I'm LaTrece Jones — I'm a relationship coach who works specifically with professional women stuck in a pattern of choosing the wrong partner before they commit.
+
+The women I work with often come to me after therapy has helped them understand the why — but they still need the practical, present-tense coaching to break the cycle in real time.
+
+I think there's a natural synergy between what you do and what I offer. If you have clients who are ready for that next layer of support, I'd love to explore a formal or informal referral relationship.
+
+I offer a 20-minute call for anyone you refer so they can experience the work before they invest — zero risk to your client.
+
+Would a 15-minute conversation this week work?
+
+— LaTrece Jones
+LaTrece Jones Coaching
+[website] | [phone]`,
+  },
 ];
 
 function PlaybookTab() {
-  const [section, setSection] = useState("tiers");
-  const [checks, setChecks] = useState(Array(10).fill(false));
+  const [activeSec, setActiveSec] = useState("tiers");
+  const [checks, setChecks] = useState({});
   const [copied, setCopied] = useState(null);
 
-  const score = checks.filter(Boolean).length;
+  const score = Object.values(checks).filter(Boolean).length;
 
-  const toggleCheck = (i) => {
-    setChecks(prev => { const next = [...prev]; next[i] = !next[i]; return next; });
+  const toggleCheck = id => setChecks(p => ({ ...p, [id]: !p[id] }));
+
+  const copyTemplate = (id, body, subject) => {
+    const text = subject ? `Subject: ${subject}\n\n${body}` : body;
+    navigator.clipboard.writeText(text).then(() => { setCopied(id); setTimeout(() => setCopied(null), 2000); });
   };
 
-  const copyTemplate = (idx, subject, body) => {
-    navigator.clipboard.writeText(subject + "\n\n" + body).catch(() => {});
-    setCopied(idx);
-    setTimeout(() => setCopied(null), 2000);
-  };
-
-  let scoreResult;
-  if (score >= 8) scoreResult = { label: "Strong Prospect", color: "#44aa66", desc: "Ready for outreach and discovery call" };
-  else if (score >= 5) scoreResult = { label: "Warm Lead", color: GOLD, desc: "Educate on SB 1580 · Schedule follow-up in 30 days" };
-  else if (score >= 3) scoreResult = { label: "Early Stage", color: "#cc7733", desc: "Add to nurture sequence · Revisit in 60–90 days" };
-  else scoreResult = { label: "Not a Fit Yet", color: MUTED, desc: "No active AI use or outside applicable market" };
-
-  const pillStyle = (id) => ({
-    background: section === id ? GOLD : "transparent",
-    color: section === id ? NAVY : MUTED,
-    border: `1px solid ${section === id ? GOLD : "#1e2d44"}`,
-    borderRadius: 20,
-    padding: "8px 18px",
-    fontSize: 12,
-    fontWeight: section === id ? 700 : 400,
-    cursor: "pointer",
-    letterSpacing: 0.3,
-    transition: "all 0.15s",
-  });
-
-  const renderTiers = () => (
-    <div>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 20, marginTop: 8 }}>
-        {/* Tier 1 */}
-        <div style={{ background: DARK2, border: `1.5px solid #4488cc55`, borderRadius: 12, padding: "22px 22px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <span style={{ background: "#4488cc22", color: "#4488cc", fontSize: 9, fontWeight: 800, letterSpacing: 1.5, padding: "3px 10px", borderRadius: 4, textTransform: "uppercase" }}>ONE-TIME ENGAGEMENT</span>
-          </div>
-          <div style={{ color: WHITE, fontFamily: "'Georgia', serif", fontSize: 17, fontWeight: 700 }}>Tier 1 — AI Risk Audit</div>
-          <div style={{ color: MUTED, fontSize: 12 }}><span style={{ color: "#4488cc", fontWeight: 600 }}>For:</span> First engagement · Practices unsure of their AI exposure</div>
-          <div style={{ borderTop: `1px solid #1e2d44`, paddingTop: 12, display: "flex", flexDirection: "column", gap: 7 }}>
-            {["AI tool inventory across all departments", "SB 1580 compliance gap analysis", "Risk classification per use case", "Written remediation roadmap", "Certificate of completion"].map(item => (
-              <div key={item} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                <span style={{ color: "#4488cc", marginTop: 1, flexShrink: 0 }}>✓</span>
-                <span style={{ color: MUTED, fontSize: 12 }}>{item}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ borderTop: `1px solid #1e2d44`, paddingTop: 10, marginTop: "auto" }}>
-            <div style={{ color: WHITE, fontSize: 11, fontWeight: 600 }}>Deliverable: Written Audit Report</div>
-            <div style={{ color: MUTED, fontSize: 11, marginTop: 2 }}>Timeline: 2–3 weeks</div>
-          </div>
-        </div>
-
-        {/* Tier 2 */}
-        <div style={{ background: DARK2, border: `1.5px solid ${GOLD}55`, borderRadius: 12, padding: "22px 22px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <span style={{ background: GOLD + "22", color: GOLD, fontSize: 9, fontWeight: 800, letterSpacing: 1.5, padding: "3px 10px", borderRadius: 4, textTransform: "uppercase" }}>PROJECT-BASED</span>
-          </div>
-          <div style={{ color: WHITE, fontFamily: "'Georgia', serif", fontSize: 17, fontWeight: 700 }}>Tier 2 — Governance Program</div>
-          <div style={{ color: MUTED, fontSize: 12 }}><span style={{ color: GOLD, fontWeight: 600 }}>For:</span> Practices building lasting compliance infrastructure</div>
-          <div style={{ borderTop: `1px solid #1e2d44`, paddingTop: 12, display: "flex", flexDirection: "column", gap: 7 }}>
-            {["Everything in Tier 1", "Custom AI Acceptable Use Policy", "Employee training session (up to 2 hours)", "AI vendor / contract review (up to 5 vendors)", "Disclosure language for patient/client touchpoints", "Compliance documentation package"].map(item => (
-              <div key={item} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                <span style={{ color: GOLD, marginTop: 1, flexShrink: 0 }}>✓</span>
-                <span style={{ color: MUTED, fontSize: 12 }}>{item}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ borderTop: `1px solid #1e2d44`, paddingTop: 10, marginTop: "auto" }}>
-            <div style={{ color: WHITE, fontSize: 11, fontWeight: 600 }}>Deliverable: Governance Binder + Policy Documents</div>
-            <div style={{ color: MUTED, fontSize: 11, marginTop: 2 }}>Timeline: 6–8 weeks</div>
-          </div>
-        </div>
-
-        {/* Tier 3 */}
-        <div style={{ background: DARK2, border: `1.5px solid #44aa6655`, borderRadius: 12, padding: "22px 22px 18px", display: "flex", flexDirection: "column", gap: 12 }}>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <span style={{ background: "#44aa6622", color: "#44aa66", fontSize: 9, fontWeight: 800, letterSpacing: 1.5, padding: "3px 10px", borderRadius: 4, textTransform: "uppercase" }}>ONGOING</span>
-          </div>
-          <div style={{ color: WHITE, fontFamily: "'Georgia', serif", fontSize: 17, fontWeight: 700 }}>Tier 3 — Monthly Retainer</div>
-          <div style={{ color: MUTED, fontSize: 12 }}><span style={{ color: "#44aa66", fontWeight: 600 }}>For:</span> Active clients needing continuous protection as AI evolves</div>
-          <div style={{ borderTop: `1px solid #1e2d44`, paddingTop: 12, display: "flex", flexDirection: "column", gap: 7 }}>
-            {["Quarterly AI tool review", "Policy updates as TN regulations evolve", "Priority email/phone support (48-hr response)", "Incident response guidance", "Annual compliance summary report", "Unlimited policy questions"].map(item => (
-              <div key={item} style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
-                <span style={{ color: "#44aa66", marginTop: 1, flexShrink: 0 }}>✓</span>
-                <span style={{ color: MUTED, fontSize: 12 }}>{item}</span>
-              </div>
-            ))}
-          </div>
-          <div style={{ borderTop: `1px solid #1e2d44`, paddingTop: 10, marginTop: "auto" }}>
-            <div style={{ color: WHITE, fontSize: 11, fontWeight: 600 }}>Deliverable: Monthly check-in + annual report</div>
-            <div style={{ color: MUTED, fontSize: 11, marginTop: 2 }}>Timeline: 3-month minimum · Month-to-month after</div>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-
-  const renderSB1580 = () => (
-    <div style={{ maxWidth: 760 }}>
-      {/* Active status banner */}
-      <div style={{ background: "#cc444422", border: `1.5px solid #cc4444`, borderRadius: 10, padding: "14px 20px", marginBottom: 24, display: "flex", alignItems: "center", gap: 12 }}>
-        <span style={{ fontSize: 18 }}>⚠</span>
-        <div>
-          <div style={{ color: "#cc4444", fontWeight: 800, fontSize: 13 }}>SB 1580 is active as of July 1, 2026.</div>
-          <div style={{ color: MUTED, fontSize: 12, marginTop: 2 }}>Tennessee businesses must already be in compliance.</div>
-        </div>
-      </div>
-
-      {/* Sections */}
-      {[
-        {
-          title: "WHAT IT REQUIRES",
-          color: GOLD,
-          items: [
-            "Businesses must disclose when a customer is interacting with AI — not a human",
-            "Customers must be able to request a human representative at any point",
-            "Disclosure must appear upfront, clearly, and in plain language",
-            "AI-generated communications must be identifiable as such",
-          ]
-        },
-        {
-          title: "WHO IT APPLIES TO",
-          color: "#4488cc",
-          items: [
-            "Tennessee-based businesses using AI in customer-facing interactions",
-            "Out-of-state companies serving Tennessee consumers",
-            "Any business using chatbots, AI phone systems, automated intake, or AI-generated messaging",
-            "Healthcare, dental, legal, financial, and professional service practices are common targets",
-          ]
-        },
-        {
-          title: "KEY RISK AREAS",
-          color: "#cc7733",
-          items: [
-            "AI scheduling and intake systems with no disclosure notice",
-            "Automated text/email sequences without AI identification",
-            "AI-assisted phone systems without human handoff option",
-            "Marketing content generated by AI without disclosure",
-          ]
-        },
-        {
-          title: "YOUR ROLE — WT VISION",
-          color: "#44aa66",
-          items: [
-            "This brief is for client education during discovery — not legal advice",
-            "Full compliance work is an add-on service (Tier 1 minimum)",
-            "Use this to surface urgency and open the compliance conversation",
-          ]
-        },
-      ].map(s => (
-        <div key={s.title} style={{ background: DARK2, border: `1px solid ${s.color}33`, borderRadius: 10, padding: "16px 20px", marginBottom: 14 }}>
-          <div style={{ color: s.color, fontSize: 10, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase", marginBottom: 12 }}>{s.title}</div>
-          {s.items.map(item => (
-            <div key={item} style={{ display: "flex", gap: 10, alignItems: "flex-start", marginBottom: 8 }}>
-              <span style={{ color: s.color, flexShrink: 0, marginTop: 1 }}>•</span>
-              <span style={{ color: MUTED, fontSize: 13, lineHeight: 1.6 }}>{item}</span>
-            </div>
-          ))}
-        </div>
-      ))}
-
-      <div style={{ color: MUTED, fontSize: 11, fontStyle: "italic", marginTop: 8, padding: "10px 0", borderTop: `1px solid #1e2d44` }}>
-        This is an overview for sales conversations only. Refer clients to a licensed attorney for legal interpretation of SB 1580.
-      </div>
-    </div>
-  );
-
-  const renderQualification = () => {
-    // Group items by category
-    const cats = [];
-    QUAL_ITEMS.forEach((item, i) => {
-      const last = cats[cats.length - 1];
-      if (!last || last.cat !== item.cat) {
-        cats.push({ cat: item.cat, catColor: item.catColor, items: [{ ...item, idx: i }] });
-      } else {
-        last.items.push({ ...item, idx: i });
-      }
-    });
-
-    return (
-      <div style={{ maxWidth: 700 }}>
-        <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.7, marginBottom: 20 }}>
-          Check every criterion that applies to the prospect you&apos;re evaluating. Score updates in real time. Current as of September 28, 2026.
-        </div>
-
-        {cats.map(group => (
-          <div key={group.cat} style={{ marginBottom: 20 }}>
-            <div style={{ color: group.catColor, fontSize: 10, fontWeight: 800, letterSpacing: 2, textTransform: "uppercase", marginBottom: 10 }}>{group.cat}</div>
-            {group.items.map(item => (
-              <label key={item.idx} style={{ display: "flex", alignItems: "flex-start", gap: 12, cursor: "pointer", marginBottom: 10, padding: "10px 14px", background: checks[item.idx] ? group.catColor + "12" : DARK2, border: `1px solid ${checks[item.idx] ? group.catColor + "55" : "#1e2d44"}`, borderRadius: 8, transition: "all 0.15s" }}>
-                <input type="checkbox" checked={checks[item.idx]} onChange={() => toggleCheck(item.idx)}
-                  style={{ marginTop: 2, accentColor: group.catColor, width: 15, height: 15, flexShrink: 0 }} />
-                <span style={{ color: checks[item.idx] ? WHITE : MUTED, fontSize: 13, lineHeight: 1.5 }}>{item.text}</span>
-              </label>
-            ))}
-          </div>
-        ))}
-
-        {/* Score card */}
-        <div style={{ background: scoreResult.color + "18", border: `1.5px solid ${scoreResult.color}`, borderRadius: 12, padding: "18px 22px", marginTop: 10, display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 12 }}>
-          <div>
-            <div style={{ color: scoreResult.color, fontSize: 20, fontWeight: 900 }}>{score} / 10</div>
-            <div style={{ color: scoreResult.color, fontWeight: 800, fontSize: 15, marginTop: 2 }}>{scoreResult.label}</div>
-            <div style={{ color: MUTED, fontSize: 12, marginTop: 4 }}>{scoreResult.desc}</div>
-          </div>
-          <button onClick={() => setChecks(Array(10).fill(false))}
-            style={{ background: "transparent", color: MUTED, border: `1px solid #1e2d44`, borderRadius: 6, padding: "8px 18px", fontSize: 12, cursor: "pointer" }}>
-            Reset
-          </button>
-        </div>
-      </div>
-    );
-  };
-
-  const renderOutreach = () => (
-    <div style={{ maxWidth: 760 }}>
-      <div style={{ color: MUTED, fontSize: 13, lineHeight: 1.7, marginBottom: 24 }}>
-        Templates calibrated for Tennessee businesses. SB 1580 has been in effect since July 1, 2026 — outreach reflects urgency, not a future threat.
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-        {OUTREACH_TEMPLATES.map((tmpl, idx) => (
-          <div key={idx} style={{ background: DARK2, border: `1px solid ${tmpl.tagColor}44`, borderRadius: 12, padding: "20px 22px" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10, flexWrap: "wrap", gap: 8 }}>
-              <div>
-                <span style={{ background: tmpl.tagColor + "22", color: tmpl.tagColor, fontSize: 9, fontWeight: 800, letterSpacing: 1.5, padding: "3px 10px", borderRadius: 4, textTransform: "uppercase" }}>{tmpl.tag}</span>
-                <div style={{ color: WHITE, fontFamily: "'Georgia', serif", fontSize: 16, fontWeight: 700, marginTop: 8 }}>{tmpl.title}</div>
-              </div>
-              <button onClick={() => copyTemplate(idx, tmpl.subject, tmpl.body)}
-                style={{
-                  background: copied === idx ? "#44aa6622" : "transparent",
-                  color: copied === idx ? "#44aa66" : GOLD,
-                  border: `1px solid ${copied === idx ? "#44aa66" : GOLD + "55"}`,
-                  borderRadius: 6, padding: "7px 16px", fontSize: 12, cursor: "pointer", fontWeight: 600, whiteSpace: "nowrap"
-                }}>
-                {copied === idx ? "✓ Copied!" : "Copy Template"}
-              </button>
-            </div>
-            <div style={{ marginBottom: 10 }}>
-              <div style={{ color: MUTED, fontSize: 10, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 4 }}>Subject</div>
-              <div style={{ color: GOLD, fontSize: 13, fontWeight: 600 }}>{tmpl.subject}</div>
-            </div>
-            <div>
-              <div style={{ color: MUTED, fontSize: 10, fontWeight: 600, letterSpacing: 0.8, textTransform: "uppercase", marginBottom: 8 }}>Body</div>
-              <div style={{ background: DARK3, borderRadius: 8, padding: "14px 16px", color: MUTED, fontSize: 12, lineHeight: 1.8, whiteSpace: "pre-wrap", fontFamily: "monospace" }}>
-                {tmpl.body}
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-
-  const SECTIONS = [
+  const sections = [
     { id: "tiers", label: "Service Tiers" },
-    { id: "sb1580", label: "SB 1580 Brief" },
-    { id: "qualification", label: "Qualification" },
-    { id: "outreach", label: "Outreach" },
+    { id: "checklist", label: "Qualification Checklist" },
+    { id: "templates", label: "Outreach Templates" },
+    { id: "frameworks", label: "Quick Reference" },
   ];
 
   return (
-    <div style={{ padding: "24px 0" }}>
-      {/* Sub-nav pills */}
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 28 }}>
-        {SECTIONS.map(s => (
-          <button key={s.id} onClick={() => setSection(s.id)} style={pillStyle(s.id)}>
-            {s.label}
-          </button>
+    <div>
+      <div style={{ display: "flex", gap: 8, marginBottom: 24, flexWrap: "wrap" }}>
+        {sections.map(s => (
+          <button key={s.id} onClick={() => setActiveSec(s.id)} style={{ background: activeSec === s.id ? ROSE : DARK3, border: "none", borderRadius: 8, padding: "8px 18px", color: activeSec === s.id ? CREAM : MUTED, fontWeight: activeSec === s.id ? 700 : 500, cursor: "pointer", fontSize: 13 }}>{s.label}</button>
         ))}
       </div>
 
-      {section === "tiers" && renderTiers()}
-      {section === "sb1580" && renderSB1580()}
-      {section === "qualification" && renderQualification()}
-      {section === "outreach" && renderOutreach()}
+      {activeSec === "tiers" && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))", gap: 16 }}>
+          {[
+            { label: "T1 — The Pattern Audit", price: "$497", duration: "One 90-Min Intensive", badge: "Quick Win", color: "#2a1820", accent: ROSE, items: ["Deep dive into relationship history", "Pattern identification framework", "Written Pattern Audit Report", "Top 3 behavioral shifts to implement now", "30-day follow-up voice note support"] },
+            { label: "T2 — Break the Pattern", price: "$3,997", duration: "8-Week 1:1 Coaching", badge: "Most Popular", color: "#1e1818", accent: GOLD, items: ["8 weekly 60-min coaching sessions", "Full pattern and attachment analysis", "Personalized homework after each session", "Red Flag identification guide", "Boundaries scripts for real situations", "Voxer/text support between sessions", "Relationship readiness assessment at close"] },
+            { label: "T3 — Committed to the Right One", price: "$8,997", duration: "6-Month VIP Program", badge: "Full Transformation", color: "#1a1a10", accent: "#44aa66", items: ["Everything in T2", "12 bi-weekly 90-min VIP sessions", "Unlimited Voxer support M–F", "Dating strategy & decision-making support", "Pre-commitment decision review", "Done-with-you outreach review", "Alumni community access for life", "2 emergency sessions included"] },
+          ].map(t => (
+            <div key={t.label} style={{ background: t.color, border: `1px solid ${t.accent}44`, borderRadius: 16, padding: "24px 22px", display: "flex", flexDirection: "column", gap: 12 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
+                <div style={{ fontSize: 15, fontWeight: 800, color: CREAM }}>{t.label}</div>
+                <span style={{ background: t.accent, color: CREAM, fontSize: 10, fontWeight: 700, padding: "2px 9px", borderRadius: 10 }}>{t.badge}</span>
+              </div>
+              <div style={{ fontSize: 24, fontWeight: 800, color: t.accent }}>{t.price}</div>
+              <div style={{ fontSize: 12, color: MUTED }}>{t.duration}</div>
+              <div style={{ height: 1, background: DARK3 }} />
+              <ul style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 6 }}>
+                {t.items.map((item, i) => <li key={i} style={{ color: MUTED, fontSize: 12, lineHeight: 1.5 }}>{item}</li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activeSec === "checklist" && (
+        <div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
+            <div style={{ color: CREAM, fontWeight: 700, fontSize: 15 }}>Ideal Client Qualification</div>
+            <div style={{ display: "flex", gap: 10, alignItems: "center" }}>
+              <div style={{ fontSize: 22, fontWeight: 800, color: score >= 7 ? "#44aa66" : score >= 5 ? GOLD : ROSE }}>{score}/10</div>
+              <div style={{ fontSize: 12, color: score >= 7 ? "#44aa66" : score >= 5 ? GOLD : ROSE }}>{score >= 7 ? "Qualified ✓" : score >= 5 ? "Potential" : "Not Yet Ready"}</div>
+              <button onClick={() => setChecks({})} style={{ background: "transparent", border: `1px solid ${MUTED}`, borderRadius: 7, padding: "4px 11px", color: MUTED, fontSize: 11, cursor: "pointer" }}>Reset</button>
+            </div>
+          </div>
+          <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+            {QUALIFICATION_ITEMS.map(item => (
+              <div key={item.id} onClick={() => toggleCheck(item.id)} style={{ background: checks[item.id] ? `${ROSE}18` : DARK2, border: `1px solid ${checks[item.id] ? ROSE : DARK3}`, borderRadius: 10, padding: "12px 16px", display: "flex", gap: 12, alignItems: "flex-start", cursor: "pointer", transition: "all 0.15s" }}>
+                <div style={{ width: 20, height: 20, borderRadius: 6, border: `2px solid ${checks[item.id] ? ROSE : MUTED}`, background: checks[item.id] ? ROSE : "transparent", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, marginTop: 1, transition: "all 0.15s" }}>
+                  {checks[item.id] && <span style={{ color: CREAM, fontSize: 12, fontWeight: 700 }}>✓</span>}
+                </div>
+                <div style={{ color: checks[item.id] ? CREAM : MUTED, fontSize: 13, lineHeight: 1.5 }}>{item.label}</div>
+              </div>
+            ))}
+          </div>
+          <div style={{ marginTop: 20, background: DARK2, borderRadius: 12, padding: "14px 18px" }}>
+            <div style={{ color: CREAM, fontWeight: 700, marginBottom: 6 }}>Scoring Guide</div>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 8 }}>
+              {[["8–10 ✓", "Strongly qualified — recommend T2 or T3", "#44aa66"], ["5–7 ◉", "Potential — deeper discovery needed", GOLD], ["0–4 ✗", "Not ready — nurture or refer out", ROSE]].map(([score, desc, color]) => (
+                <div key={score} style={{ background: DARK3, borderRadius: 8, padding: "10px 12px" }}>
+                  <div style={{ color, fontWeight: 700, fontSize: 13 }}>{score}</div>
+                  <div style={{ color: MUTED, fontSize: 11, marginTop: 4 }}>{desc}</div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {activeSec === "templates" && (
+        <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
+          {OUTREACH_TEMPLATES.map(t => (
+            <div key={t.id} style={{ background: DARK2, border: `1px solid ${DARK3}`, borderRadius: 14, padding: "20px 22px", display: "flex", flexDirection: "column", gap: 10 }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                <div style={{ fontWeight: 700, fontSize: 14, color: CREAM }}>{t.label}</div>
+                <button onClick={() => copyTemplate(t.id, t.body, t.subject)} style={{ background: copied === t.id ? "#44aa66" : `${ROSE}22`, border: `1px solid ${copied === t.id ? "#44aa66" : ROSE}55`, borderRadius: 8, padding: "5px 14px", color: copied === t.id ? CREAM : ROSE_L, fontSize: 12, cursor: "pointer", fontWeight: 600 }}>
+                  {copied === t.id ? "Copied ✓" : "Copy Template"}
+                </button>
+              </div>
+              {t.subject && <div style={{ fontSize: 12, color: GOLD }}>Subject: {t.subject}</div>}
+              <pre style={{ color: MUTED, fontSize: 12, lineHeight: 1.7, whiteSpace: "pre-wrap", fontFamily: "inherit", margin: 0, background: DARK3, borderRadius: 8, padding: "14px 16px", maxHeight: 220, overflowY: "auto" }}>{t.body}</pre>
+            </div>
+          ))}
+        </div>
+      )}
+
+      {activeSec === "frameworks" && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(300px, 1fr))", gap: 14 }}>
+          {[
+            { title: "The Pattern Loop", color: ROSE, items: ["1. Early wound / unmet need", "2. Attracted to what 'feels familiar'", "3. Rationalizes red flags", "4. Commits too soon or stays too long", "5. Relationship ends → confirms the wound", "6. Cycle repeats without intervention"] },
+            { title: "The 3 Wrong-Man Archetypes", color: GOLD, items: ["The Emotionally Unavailable Man — she chases what she can't fully have", "The Fixer-Upper — her love is conditional on 'potential'", "The Love Bomber — intensity she mistakes for connection; burns out fast"] },
+            { title: "5 Pre-Commitment Questions", color: "#6699ff", items: ["1. Do his actions consistently match his words?", "2. Do I feel safe being fully myself around him?", "3. Have I seen how he handles conflict and disappointment?", "4. Are my core values aligned — not just compatible hobbies?", "5. Am I choosing him freely, or from fear of starting over?"] },
+            { title: "Crisis Referral Resources", color: "#cc5577", items: ["National DV Hotline: 1-800-799-7233", "Crisis Text Line: Text HOME to 741741", "SAMHSA Helpline: 1-800-662-4357", "Psychology Today therapist finder", "BetterHelp / Talkspace for immediate access"] },
+          ].map(box => (
+            <div key={box.title} style={{ background: DARK2, border: `1px solid ${DARK3}`, borderRadius: 14, padding: "18px 20px" }}>
+              <div style={{ fontWeight: 700, fontSize: 14, color: box.color, marginBottom: 12 }}>{box.title}</div>
+              <ol style={{ margin: 0, paddingLeft: 18, display: "flex", flexDirection: "column", gap: 7 }}>
+                {box.items.map((item, i) => <li key={i} style={{ color: MUTED, fontSize: 12, lineHeight: 1.5 }}>{item}</li>)}
+              </ol>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
 
 export default function App() {
-  const [tab, setTab] = useState("usecases");
+  const [tab, setTab] = useState("toolkit");
 
   const tabs = [
-    { id: "usecases", label: "📚 Use Cases Library" },
-    { id: "clients", label: "📁 Client Folders" },
-    { id: "playbook", label: "📋 Playbook" },
+    { id: "toolkit", label: "AI Toolkit" },
+    { id: "clients", label: "Client Folders" },
+    { id: "playbook", label: "Playbook" },
   ];
 
   return (
-    <div style={{ background: NAVY, minHeight: "100vh", fontFamily: "'Inter', 'Helvetica Neue', sans-serif", color: WHITE }}>
+    <div style={{ minHeight: "100vh", background: BURG, color: CREAM, fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" }}>
       {/* Header */}
-      <div style={{ background: `linear-gradient(180deg, ${DARK2} 0%, ${NAVY} 100%)`, borderBottom: `1px solid #1e2d44`, padding: "20px 32px" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end" }}>
+      <div style={{ background: DARK2, borderBottom: `1px solid ${DARK3}`, padding: "0 24px" }}>
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", alignItems: "center", justifyContent: "space-between", padding: "16px 0" }}>
           <div>
-            <div style={{ color: GOLD, fontSize: 10, fontWeight: 800, letterSpacing: 3, textTransform: "uppercase", marginBottom: 4 }}>
-              WT Vision LLC
-            </div>
-            <h1 style={{ margin: 0, fontSize: 22, fontFamily: "'Georgia', serif", color: WHITE, fontWeight: 400 }}>
-              Claude Intelligence Hub
-            </h1>
-            <div style={{ color: MUTED, fontSize: 12, marginTop: 4 }}>
-              AI Governance Infrastructure Command Center
+            <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+              <div style={{ width: 36, height: 36, borderRadius: "50%", background: ROSE, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 15, color: CREAM }}>LJ</div>
+              <div>
+                <div style={{ fontWeight: 800, fontSize: 17, color: CREAM, letterSpacing: 0.3 }}>LaTrece Jones</div>
+                <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, textTransform: "uppercase" }}>Relationship Coach · Intelligence Hub</div>
+              </div>
             </div>
           </div>
-          <div style={{ textAlign: "right" }}>
-            <div style={{ color: GOLD, fontSize: 10, fontWeight: 600, letterSpacing: 1 }}>
-              Tennessee SB 1580
-            </div>
-            <div style={{ color: "#cc4444", fontSize: 11, fontWeight: 700 }}>
-              Active Since July 1, 2026
-            </div>
+          <div style={{ fontSize: 11, color: MUTED, textAlign: "right", lineHeight: 1.6 }}>
+            Helping Professional Women<br />
+            <span style={{ color: ROSE_L }}>Stop Choosing the Wrong Man</span>
           </div>
+        </div>
+        {/* Tabs */}
+        <div style={{ maxWidth: 1200, margin: "0 auto", display: "flex", gap: 0, borderTop: `1px solid ${DARK3}` }}>
+          {tabs.map(t => (
+            <button key={t.id} onClick={() => setTab(t.id)} style={{ background: "transparent", border: "none", borderBottom: tab === t.id ? `2px solid ${ROSE}` : "2px solid transparent", padding: "12px 22px", color: tab === t.id ? ROSE_L : MUTED, fontWeight: tab === t.id ? 700 : 500, fontSize: 14, cursor: "pointer", transition: "all 0.2s" }}>
+              {t.label}
+            </button>
+          ))}
         </div>
       </div>
 
-      {/* Tabs */}
-      <div style={{ display: "flex", gap: 2, padding: "0 32px", background: DARK2, borderBottom: `1px solid #1e2d44` }}>
-        {tabs.map(t => (
-          <button key={t.id} onClick={() => setTab(t.id)}
-            style={{
-              background: "transparent", color: tab === t.id ? GOLD : MUTED,
-              border: "none", borderBottom: `2px solid ${tab === t.id ? GOLD : "transparent"}`,
-              padding: "14px 20px", fontSize: 13, fontWeight: tab === t.id ? 700 : 400,
-              cursor: "pointer", transition: "all 0.2s", letterSpacing: 0.3
-            }}>
-            {t.label}
-          </button>
-        ))}
-      </div>
-
       {/* Content */}
-      <div style={{ padding: "0 32px", maxWidth: 1200, margin: "0 auto" }}>
-        {tab === "usecases" && <UseCasesTab />}
-        {tab === "clients" && <ClientsTab />}
-        {tab === "playbook" && <PlaybookTab />}
+      <div style={{ maxWidth: 1200, margin: "0 auto", padding: "28px 24px" }}>
+        {tab === "toolkit" && (
+          <div>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: CREAM }}>AI Toolkit</div>
+              <div style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>26 Claude use cases built for your coaching practice. Turn on LJ Focus to see your highest-impact tools.</div>
+            </div>
+            <ToolkitTab />
+          </div>
+        )}
+        {tab === "clients" && (
+          <div>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: CREAM }}>Client Folders</div>
+              <div style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>Your coaching CRM. Track every client from lead to alumni — with session activity, pipeline stage, and one-click contact.</div>
+            </div>
+            <ClientsTab />
+          </div>
+        )}
+        {tab === "playbook" && (
+          <div>
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ fontSize: 20, fontWeight: 800, color: CREAM }}>Playbook</div>
+              <div style={{ fontSize: 13, color: MUTED, marginTop: 4 }}>Your service tiers, qualification checklist, outreach templates, and quick-reference frameworks — all in one place.</div>
+            </div>
+            <PlaybookTab />
+          </div>
+        )}
       </div>
     </div>
   );

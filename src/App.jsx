@@ -619,7 +619,8 @@ export default function App() {
             <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
               <div style={{ width: 36, height: 36, borderRadius: "50%", background: ROSE, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: 15, color: CREAM }}>LJ</div>
               <div>
-                <div style={{ fontWeight: 800, fontSize: 17, color: CREAM, letterSpacing: 0.3 }}>LaTrece Jones</div>
+                <div style={{ fontWeight: 800, fontSize: 17, color: CREAM, letterSpacing: 0.3 }}>LaTrece Jones Coaching</div>
+                <div style={{ fontSize: 11, color: GOLD, fontStyle: "italic", letterSpacing: 0.3, marginBottom: 2 }}>Here the cape comes off</div>
                 <div style={{ fontSize: 11, color: MUTED, letterSpacing: 1, textTransform: "uppercase" }}>Relationship Coach · Intelligence Hub</div>
               </div>
             </div>
